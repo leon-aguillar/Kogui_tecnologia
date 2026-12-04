@@ -1,0 +1,22 @@
+<kg-page-header title="Meus livros" subtitle="Suas obras publicadas, inclusive as indisponíveis.">
+  <a class="kg-btn kg-btn-primary" routerLink="/painel/livros/novo">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo livro
+  </a>
+</kg-page-header>
+
+@if (error()) {
+  <div class="kg-alert kg-alert-danger" role="alert">
+    <i class="bi bi-x-circle" aria-hidden="true"></i>
+    <span class="alert-text">{{ error() }}</span>
+    <button type="button" class="kg-btn kg-btn-secondary kg-btn-sm" (click)="reload()">Tentar novamente</button>
+  </div>
+} @else if (loading()) {
+  <kg-list-skeleton [count]="5" />
+} @else if (items().length === 0) {
+  <kg-empty-state icon="bi-journal-text" title="Você ainda não publicou livros" text="Cadastre sua primeira obra para vê-la aqui.">
+    <a class="kg-btn kg-btn-primary" routerLink="/painel/livros/novo">Publicar primeiro livro</a>
+  </kg-empty-state>
+} @else {
+  <kg-book-table [livros]="items()" (livroChange)="onChanged($event)" />
+  <kg-pagination [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPage($event)" />
+}

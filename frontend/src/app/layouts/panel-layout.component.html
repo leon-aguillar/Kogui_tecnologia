@@ -1,0 +1,82 @@
+<div class="kg-shell">
+  @if (open()) {
+    <div class="scrim" (click)="close()"></div>
+  }
+
+  <aside class="kg-sidebar" id="kg-sidebar" [class.is-open]="open()" aria-label="Menu do painel">
+    <a class="kg-brand kg-brand-reversed" routerLink="/painel">
+      <span class="kg-brand-mark" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+      <span class="kg-brand-name">kogui</span>
+    </a>
+    <p class="kg-sidebar-label">{{ auth.role() === 'BACKOFFICE' ? 'BackOffice' : 'Área do Escritor' }}</p>
+
+    <ul class="kg-nav">
+      @if (auth.role() === 'BACKOFFICE') {
+        <li>
+          <a class="kg-nav-link" routerLink="/painel/publicacoes" routerLinkActive="active" [routerLinkActiveOptions]="exact">
+            <i class="bi bi-collection" aria-hidden="true"></i> Todas as Publicações
+          </a>
+        </li>
+        <li>
+          <a class="kg-nav-link" routerLink="/painel/escritores" routerLinkActive="active" [routerLinkActiveOptions]="exactNoQuery">
+            <i class="bi bi-people" aria-hidden="true"></i> Escritores
+          </a>
+        </li>
+        <li>
+          <a class="kg-nav-link" routerLink="/painel/escritores" [queryParams]="{ novo: 1 }"
+             routerLinkActive="active" [routerLinkActiveOptions]="subsetQuery">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo Escritor
+          </a>
+        </li>
+      } @else {
+        <li>
+          <a class="kg-nav-link" routerLink="/painel/livros" routerLinkActive="active" [routerLinkActiveOptions]="exact">
+            <i class="bi bi-journal-text" aria-hidden="true"></i> Meus Livros
+          </a>
+        </li>
+        <li>
+          <a class="kg-nav-link" routerLink="/painel/livros/novo" routerLinkActive="active" [routerLinkActiveOptions]="exact">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo Livro
+          </a>
+        </li>
+      }
+      <li class="nav-divider" role="separator"></li>
+      <li>
+        <a class="kg-nav-link" routerLink="/">
+          <i class="bi bi-book" aria-hidden="true"></i> Ver Catálogo Público
+        </a>
+      </li>
+    </ul>
+
+    @if (auth.user(); as user) {
+      <div class="kg-sidebar-footer">
+        <div class="me">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <div class="me-text">
+            <span class="me-name">{{ user.Nome }}</span>
+            <span class="kg-badge kg-badge-neutral">{{ profileLabel[user.Perfil] }}</span>
+          </div>
+        </div>
+        <button type="button" class="kg-nav-link logout" (click)="auth.logout()">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
+        </button>
+      </div>
+    }
+  </aside>
+
+  <div class="kg-main">
+    <header class="topbar">
+      <button type="button" class="kg-btn kg-btn-ghost" aria-label="Abrir menu" title="Abrir menu"
+              aria-controls="kg-sidebar" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+      <a class="kg-brand" routerLink="/painel">
+        <span class="kg-brand-mark" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+        <span class="kg-brand-name">kogui</span>
+      </a>
+    </header>
+    <main class="kg-container">
+      <router-outlet />
+    </main>
+  </div>
+</div>

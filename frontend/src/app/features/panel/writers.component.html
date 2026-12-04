@@ -1,0 +1,110 @@
+<kg-page-header title="Escritores" subtitle="Cadastre e acompanhe os escritores da plataforma.">
+  <button type="button" class="kg-btn kg-btn-primary" (click)="openModal()">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo escritor
+  </button>
+</kg-page-header>
+
+@if (error()) {
+  <div class="kg-alert kg-alert-danger" role="alert">
+    <i class="bi bi-x-circle" aria-hidden="true"></i>
+    <span class="alert-text">{{ error() }}</span>
+    <button type="button" class="kg-btn kg-btn-secondary kg-btn-sm" (click)="reload()">Tentar novamente</button>
+  </div>
+} @else if (loading()) {
+  <kg-list-skeleton [count]="5" />
+} @else if (items().length === 0) {
+  <kg-empty-state icon="bi-people" title="Nenhum escritor cadastrado" text="Cadastre o primeiro escritor para que ele possa publicar livros.">
+    <button type="button" class="kg-btn kg-btn-primary" (click)="openModal()">Cadastrar escritor</button>
+  </kg-empty-state>
+} @else {
+  <div class="kg-table-wrap">
+    <table class="kg-table">
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Login</th>
+          <th scope="col">Status</th>
+          <th scope="col">Cadastro</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (w of items(); track w.IDUsuario) {
+          <tr>
+            <td><span class="cell-main">{{ w.Nome }}</span></td>
+            <td><span class="cell-muted">{{ w.Email }}</span></td>
+            <td><span class="kg-mono meta">{{ w.Login }}</span></td>
+            <td>
+              @if (w.Ativo) {
+                <span class="kg-badge kg-badge-success">Ativo</span>
+              } @else {
+                <span class="kg-badge kg-badge-danger">Inativo</span>
+              }
+            </td>
+            <td><span class="kg-mono meta">{{ w.CriadoEm | date: 'dd/MM/yyyy' }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <kg-pagination [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPage($event)" />
+}
+
+@if (modalOpen()) {
+  <kg-modal title="Novo escritor" (closed)="closeModal()">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError()) {
+        <div class="kg-alert kg-alert-danger form-alert" role="alert">
+          <i class="bi bi-x-circle" aria-hidden="true"></i><span>{{ formError() }}</span>
+        </div>
+      }
+      <div class="kg-field">
+        <label class="kg-label" for="w-nome">Nome</label>
+        <input id="w-nome" class="kg-input" [class.kg-input-error]="invalid('Nome')" type="text"
+               formControlName="Nome" autocomplete="off" [attr.aria-invalid]="invalid('Nome')">
+        @if (serverFields()['Nome']) {
+          <span class="kg-error-text">{{ serverFields()['Nome'] }}</span>
+        } @else if (invalid('Nome')) {
+          <span class="kg-error-text">Informe o nome.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="w-email">E-mail</label>
+        <input id="w-email" class="kg-input" [class.kg-input-error]="invalid('Email')" type="email"
+               formControlName="Email" autocomplete="off" [attr.aria-invalid]="invalid('Email')">
+        @if (serverFields()['Email']) {
+          <span class="kg-error-text">{{ serverFields()['Email'] }}</span>
+        } @else if (invalid('Email')) {
+          <span class="kg-error-text">Informe um e-mail válido.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="w-login">Login</label>
+        <input id="w-login" class="kg-input" [class.kg-input-error]="invalid('Login')" type="text"
+               formControlName="Login" autocomplete="off" [attr.aria-invalid]="invalid('Login')">
+        @if (serverFields()['Login']) {
+          <span class="kg-error-text">{{ serverFields()['Login'] }}</span>
+        } @else if (invalid('Login')) {
+          <span class="kg-error-text">Informe o login.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="w-senha">Senha</label>
+        <input id="w-senha" class="kg-input" [class.kg-input-error]="invalid('Senha')" type="password"
+               formControlName="Senha" autocomplete="new-password" [attr.aria-invalid]="invalid('Senha')">
+        @if (serverFields()['Senha']) {
+          <span class="kg-error-text">{{ serverFields()['Senha'] }}</span>
+        } @else if (invalid('Senha')) {
+          <span class="kg-error-text">Informe a senha.</span>
+        }
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="kg-btn kg-btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="kg-btn kg-btn-primary" [disabled]="saving()">
+          @if (saving()) { <kg-spinner /> }
+          Cadastrar escritor
+        </button>
+      </div>
+    </form>
+  </kg-modal>
+}

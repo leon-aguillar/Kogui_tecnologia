@@ -1,0 +1,42 @@
+<form class="sb" role="search" (submit)="onSubmit($event)">
+  <div class="kg-autocomplete">
+    <div class="sb-box">
+      <select class="sb-type" aria-label="Buscar por" [value]="tipo()" (change)="onTipo($any($event.target).value)">
+        <option value="todos">Todos</option>
+        <option value="titulo">Título</option>
+        <option value="autor">Autor</option>
+      </select>
+      <i class="bi bi-search sb-icon" aria-hidden="true"></i>
+      <input #field class="sb-input" type="text" autocomplete="off" role="combobox"
+             aria-autocomplete="list" aria-controls="kg-suggestions"
+             [attr.aria-expanded]="showList()"
+             [attr.aria-activedescendant]="active() >= 0 ? 'kg-sg-' + active() : null"
+             [placeholder]="placeholder()" [value]="query()"
+             (input)="onInput($any($event.target).value)"
+             (keydown)="onKeydown($event)" (focus)="onFocus()" (blur)="open.set(false)">
+      @if (query()) {
+        <button type="button" class="sb-clear" aria-label="Limpar busca" title="Limpar busca" (click)="clear()">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+
+    @if (showList()) {
+      <ul class="kg-autocomplete-list" id="kg-suggestions" role="listbox" aria-label="Sugestões">
+        @for (s of suggestions(); track $index) {
+          <li class="kg-autocomplete-item" role="option" [id]="'kg-sg-' + $index"
+              [class.is-active]="$index === active()" [attr.aria-selected]="$index === active()"
+              (mousedown)="$event.preventDefault()" (click)="select(s)" (mouseenter)="active.set($index)">
+            <span class="sg-title">{{ s.text }}</span>
+            <span class="sg-sub">{{ s.sub }}</span>
+          </li>
+        }
+        @if (suggestions().length === 0) {
+          <li class="sg-status" role="presentation">
+            {{ loading() ? 'Buscando…' : 'Nenhuma sugestão encontrada' }}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</form>

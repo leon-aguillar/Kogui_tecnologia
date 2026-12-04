@@ -1,0 +1,35 @@
+<kg-page-header title="Catálogo" [subtitle]="subtitle()" [editorial]="true" />
+
+@if (q()) {
+  <div class="chips">
+    <span class="chip"><i class="bi bi-funnel" aria-hidden="true"></i> {{ chipLabel() }}</span>
+    <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm" (click)="clearFilters()">
+      <i class="bi bi-x-lg" aria-hidden="true"></i> Limpar filtros
+    </button>
+  </div>
+}
+
+@if (error()) {
+  <div class="kg-alert kg-alert-danger" role="alert">
+    <i class="bi bi-x-circle" aria-hidden="true"></i>
+    <span class="alert-text">{{ error() }}</span>
+    <button type="button" class="kg-btn kg-btn-secondary kg-btn-sm" (click)="reload()">Tentar novamente</button>
+  </div>
+} @else if (loading()) {
+  <kg-book-grid-skeleton [count]="8" />
+} @else if (items().length === 0) {
+  @if (q()) {
+    <kg-empty-state icon="bi-search" title="Nenhum livro encontrado" text="Tente outro termo ou remova os filtros.">
+      <button type="button" class="kg-btn kg-btn-secondary" (click)="clearFilters()">Limpar filtros</button>
+    </kg-empty-state>
+  } @else {
+    <kg-empty-state icon="bi-book" title="Nenhum livro disponível" text="Volte em breve para conferir as novas publicações." />
+  }
+} @else {
+  <div class="kg-book-grid">
+    @for (livro of items(); track livro.IDLivro) {
+      <kg-book-card [livro]="livro" />
+    }
+  </div>
+  <kg-pagination [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPage($event)" />
+}

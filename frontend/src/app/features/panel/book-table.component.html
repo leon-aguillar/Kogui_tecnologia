@@ -1,0 +1,61 @@
+<div class="kg-table-wrap">
+  <table class="kg-table">
+    <thead>
+      <tr>
+        <th scope="col">Livro</th>
+        <th scope="col">Status</th>
+        <th scope="col">Imagens</th>
+        <th scope="col">Atualizado</th>
+        <th scope="col" class="col-actions">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of livros(); track l.IDLivro) {
+        <tr>
+          <td>
+            <div class="book-cell">
+              <div class="thumb">
+                @if (cover(l); as src) {
+                  <img [src]="src" [alt]="'Capa do livro ' + l.Nome" loading="lazy">
+                } @else {
+                  <i class="bi bi-book" aria-hidden="true"></i>
+                }
+              </div>
+              <div class="book-text">
+                <a class="book-title" [routerLink]="['/painel/livros', l.IDLivro, 'editar']">{{ l.Nome }}</a>
+                <span class="book-author">{{ l.AutorNome }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            @if (l.Disponivel) {
+              <span class="kg-badge kg-badge-success"><i class="bi bi-eye" aria-hidden="true"></i> Disponível</span>
+            } @else {
+              <span class="kg-badge kg-badge-neutral"><i class="bi bi-eye-slash" aria-hidden="true"></i> Indisponível</span>
+            }
+          </td>
+          <td><span class="kg-mono meta">{{ l.Imagens.length }} imgs</span></td>
+          <td><span class="kg-mono meta">{{ l.AtualizadoEm | date: 'dd/MM/yyyy' }}</span></td>
+          <td class="col-actions">
+            <div class="actions">
+              <a class="kg-btn kg-btn-ghost kg-btn-sm" [routerLink]="['/painel/livros', l.IDLivro, 'editar']"
+                 [attr.aria-label]="'Editar ' + l.Nome">
+                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+              </a>
+              <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm" [disabled]="pending().has(l.IDLivro)"
+                      [attr.aria-label]="(l.Disponivel ? 'Ocultar ' : 'Disponibilizar ') + l.Nome"
+                      (click)="toggle(l)">
+                @if (pending().has(l.IDLivro)) {
+                  <kg-spinner />
+                } @else {
+                  <i class="bi" [class.bi-eye-slash]="l.Disponivel" [class.bi-eye]="!l.Disponivel" aria-hidden="true"></i>
+                }
+                {{ l.Disponivel ? 'Ocultar' : 'Disponibilizar' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

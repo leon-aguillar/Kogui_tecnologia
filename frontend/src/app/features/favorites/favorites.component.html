@@ -1,0 +1,21 @@
+<kg-page-header title="Meus favoritos" [subtitle]="subtitle()" [editorial]="true" />
+
+@if (error()) {
+  <div class="kg-alert kg-alert-danger" role="alert">
+    <i class="bi bi-x-circle" aria-hidden="true"></i>
+    <span class="alert-text">{{ error() }}</span>
+    <button type="button" class="kg-btn kg-btn-secondary kg-btn-sm" (click)="fetch()">Tentar novamente</button>
+  </div>
+} @else if (loading()) {
+  <kg-book-grid-skeleton [count]="4" />
+} @else if (visible().length === 0) {
+  <kg-empty-state icon="bi-heart" title="Nenhum favorito ainda" text="Favorite livros no catálogo para vê-los aqui.">
+    <a class="kg-btn kg-btn-primary" routerLink="/">Explorar catálogo</a>
+  </kg-empty-state>
+} @else {
+  <div class="kg-book-grid">
+    @for (livro of visible(); track livro.IDLivro) {
+      <kg-book-card [livro]="livro" />
+    }
+  </div>
+}

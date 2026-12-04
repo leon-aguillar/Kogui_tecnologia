@@ -1,0 +1,43 @@
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <a class="kg-brand" routerLink="/">
+        <span class="kg-brand-mark" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+        <span class="kg-brand-name">kogui</span>
+      </a>
+    </div>
+    <h1 class="auth-title">Entrar na plataforma</h1>
+    <p class="auth-sub">Use seu login e senha para continuar.</p>
+
+    @if (error()) {
+      <div class="kg-alert kg-alert-danger" role="alert">
+        <i class="bi bi-x-circle" aria-hidden="true"></i><span>{{ error() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="kg-field">
+        <label class="kg-label" for="login">Login</label>
+        <input id="login" class="kg-input" [class.kg-input-error]="invalid('Login')" type="text"
+               formControlName="Login" autocomplete="username" [attr.aria-invalid]="invalid('Login')">
+        @if (invalid('Login')) {
+          <span class="kg-error-text">Informe seu login.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="senha">Senha</label>
+        <input id="senha" class="kg-input" [class.kg-input-error]="invalid('Senha')" type="password"
+               formControlName="Senha" autocomplete="current-password" [attr.aria-invalid]="invalid('Senha')">
+        @if (invalid('Senha')) {
+          <span class="kg-error-text">Informe sua senha.</span>
+        }
+      </div>
+      <button type="submit" class="kg-btn kg-btn-primary block" [disabled]="saving()">
+        @if (saving()) { <kg-spinner /> }
+        Entrar
+      </button>
+    </form>
+
+    <p class="switch">Ainda não tem conta? <a routerLink="/cadastro">Criar conta de leitor</a></p>
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<header class="kg-navbar">
+  <div class="kg-navbar-inner">
+    <a class="kg-brand" routerLink="/">
+      <span class="kg-brand-mark" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+      <span class="kg-brand-name">kogui</span>
+    </a>
+
+    @if (!narrow()) {
+      <div class="nav-search"><kg-search-box /></div>
+    }
+
+    <nav class="nav-right" aria-label="Principal">
+      <a class="kg-btn kg-btn-ghost kg-btn-sm" routerLink="/" routerLinkActive="is-current"
+         [routerLinkActiveOptions]="exact" aria-label="Catálogo" title="Catálogo">
+        <i class="bi bi-book" aria-hidden="true"></i><span class="lbl">Catálogo</span>
+      </a>
+
+      @if (auth.role() === 'LEITOR') {
+        <a class="kg-btn kg-btn-ghost kg-btn-sm" routerLink="/favoritos" routerLinkActive="is-current"
+           aria-label="Favoritos" title="Favoritos">
+          <i class="bi bi-heart" aria-hidden="true"></i><span class="lbl">Favoritos</span>
+        </a>
+      }
+      @if (auth.role() === 'ESCRITOR' || auth.role() === 'BACKOFFICE') {
+        <a class="kg-btn kg-btn-ghost kg-btn-sm" routerLink="/painel" aria-label="Minha Área" title="Minha Área">
+          <i class="bi bi-journal-text" aria-hidden="true"></i><span class="lbl">Minha Área</span>
+        </a>
+      }
+
+      @if (auth.user(); as user) {
+        <div class="user-menu" (click)="$event.stopPropagation()">
+          <button type="button" class="kg-btn kg-btn-secondary kg-btn-sm" aria-haspopup="true"
+                  [attr.aria-expanded]="menuOpen()" aria-label="Menu do usuário"
+                  (click)="menuOpen.set(!menuOpen())">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="lbl user-name">{{ user.Nome }}</span>
+          </button>
+          @if (menuOpen()) {
+            <div class="menu" role="menu">
+              <div class="menu-head">
+                <span class="menu-name">{{ user.Nome }}</span>
+                <span class="kg-badge" [class]="'kg-badge ' + profileBadge[user.Perfil]">{{ profileLabel[user.Perfil] }}</span>
+              </div>
+              <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm menu-item" role="menuitem" (click)="logout()">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a class="kg-btn kg-btn-primary kg-btn-sm" routerLink="/login" [queryParams]="{ returnUrl: currentUrl }">
+          <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Entrar
+        </a>
+      }
+    </nav>
+  </div>
+</header>
+
+@if (narrow()) {
+  <div class="search-row"><kg-search-box /></div>
+}
+
+<main class="kg-container">
+  <router-outlet />
+</main>

@@ -1,0 +1,15 @@
+.alert-text { flex: 1; }
+.kg-alert { align-items: center; }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.filters .kg-field { margin-bottom: 0; flex: 1; min-width: 200px; max-width: 320px; }
+.cell-main { font-weight: 600; color: var(--kg-ink); }
+.cell-muted { color: var(--kg-muted); }
+.meta { font-size: .8rem; color: var(--kg-muted); white-space: nowrap; }
+.form-alert { margin-bottom: 16px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }

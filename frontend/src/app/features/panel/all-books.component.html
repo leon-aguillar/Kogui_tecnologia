@@ -1,0 +1,42 @@
+<kg-page-header title="Todas as publicações" subtitle="Edite qualquer livro da plataforma e controle sua visibilidade." />
+
+<div class="filters">
+  <div class="kg-field">
+    <label class="kg-label" for="f-autor">Autor</label>
+    <input id="f-autor" class="kg-input" type="text" placeholder="Filtrar por autor" autocomplete="off"
+           [value]="autor()" (input)="onAutor($any($event.target).value)">
+  </div>
+  <div class="kg-field">
+    <label class="kg-label" for="f-status">Status</label>
+    <select id="f-status" class="kg-select" [value]="status()" (change)="onStatus($any($event.target).value)">
+      <option value="todos">Todos</option>
+      <option value="disponivel">Disponível</option>
+      <option value="indisponivel">Indisponível</option>
+    </select>
+  </div>
+  @if (hasFilters()) {
+    <button type="button" class="kg-btn kg-btn-ghost" (click)="clearFilters()">
+      <i class="bi bi-x-lg" aria-hidden="true"></i> Limpar filtros
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <div class="kg-alert kg-alert-danger" role="alert">
+    <i class="bi bi-x-circle" aria-hidden="true"></i>
+    <span class="alert-text">{{ error() }}</span>
+    <button type="button" class="kg-btn kg-btn-secondary kg-btn-sm" (click)="reload()">Tentar novamente</button>
+  </div>
+} @else if (loading()) {
+  <kg-list-skeleton [count]="5" />
+} @else if (items().length === 0) {
+  <kg-empty-state icon="bi-collection" title="Nenhuma publicação encontrada"
+                  [text]="hasFilters() ? 'Nenhum livro corresponde aos filtros aplicados.' : 'Ainda não há livros na plataforma.'">
+    @if (hasFilters()) {
+      <button type="button" class="kg-btn kg-btn-secondary" (click)="clearFilters()">Limpar filtros</button>
+    }
+  </kg-empty-state>
+} @else {
+  <kg-book-table [livros]="items()" (livroChange)="onChanged($event)" />
+  <kg-pagination [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPage($event)" />
+}

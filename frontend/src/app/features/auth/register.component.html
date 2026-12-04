@@ -1,0 +1,67 @@
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <a class="kg-brand" routerLink="/">
+        <span class="kg-brand-mark" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+        <span class="kg-brand-name">kogui</span>
+      </a>
+    </div>
+    <h1 class="auth-title">Criar conta de leitor</h1>
+    <p class="auth-sub">Favorite livros e acompanhe sua lista.</p>
+
+    @if (error()) {
+      <div class="kg-alert kg-alert-danger" role="alert">
+        <i class="bi bi-x-circle" aria-hidden="true"></i><span>{{ error() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="kg-field">
+        <label class="kg-label" for="nome">Nome</label>
+        <input id="nome" class="kg-input" [class.kg-input-error]="invalid('Nome')" type="text"
+               formControlName="Nome" autocomplete="name" [attr.aria-invalid]="invalid('Nome')">
+        @if (serverFields()['Nome']) {
+          <span class="kg-error-text">{{ serverFields()['Nome'] }}</span>
+        } @else if (invalid('Nome')) {
+          <span class="kg-error-text">Informe seu nome.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="email">E-mail</label>
+        <input id="email" class="kg-input" [class.kg-input-error]="invalid('Email')" type="email"
+               formControlName="Email" autocomplete="email" [attr.aria-invalid]="invalid('Email')">
+        @if (serverFields()['Email']) {
+          <span class="kg-error-text">{{ serverFields()['Email'] }}</span>
+        } @else if (invalid('Email')) {
+          <span class="kg-error-text">Informe um e-mail válido.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="login">Login</label>
+        <input id="login" class="kg-input" [class.kg-input-error]="invalid('Login')" type="text"
+               formControlName="Login" autocomplete="username" [attr.aria-invalid]="invalid('Login')">
+        @if (serverFields()['Login']) {
+          <span class="kg-error-text">{{ serverFields()['Login'] }}</span>
+        } @else if (invalid('Login')) {
+          <span class="kg-error-text">Informe um login.</span>
+        }
+      </div>
+      <div class="kg-field">
+        <label class="kg-label" for="senha">Senha</label>
+        <input id="senha" class="kg-input" [class.kg-input-error]="invalid('Senha')" type="password"
+               formControlName="Senha" autocomplete="new-password" [attr.aria-invalid]="invalid('Senha')">
+        @if (serverFields()['Senha']) {
+          <span class="kg-error-text">{{ serverFields()['Senha'] }}</span>
+        } @else if (invalid('Senha')) {
+          <span class="kg-error-text">Informe uma senha.</span>
+        }
+      </div>
+      <button type="submit" class="kg-btn kg-btn-primary block" [disabled]="saving()">
+        @if (saving()) { <kg-spinner /> }
+        Criar conta
+      </button>
+    </form>
+
+    <p class="switch">Já tem conta? <a routerLink="/login">Entrar</a></p>
+  </div>
+</div>

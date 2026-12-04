@@ -1,0 +1,76 @@
+@if (loading()) {
+  <div class="detail" aria-busy="true" aria-label="Carregando livro">
+    <div class="kg-skeleton sk-gallery"></div>
+    <div class="sk-text">
+      <div class="kg-skeleton sk-line sk-title"></div>
+      <div class="kg-skeleton sk-line sk-short"></div>
+      <div class="kg-skeleton sk-line"></div>
+      <div class="kg-skeleton sk-line"></div>
+      <div class="kg-skeleton sk-line sk-short"></div>
+    </div>
+  </div>
+} @else if (errorStatus() !== null) {
+  <kg-empty-state [icon]="errorStatus() === 403 ? 'bi-exclamation-triangle' : 'bi-book'" [title]="errorTitle()" [text]="errorMessage()">
+    <a class="kg-btn kg-btn-secondary" routerLink="/">Voltar ao catálogo</a>
+  </kg-empty-state>
+} @else {
+  @if (livro(); as l) {
+    <nav class="crumbs" aria-label="Você está em">
+      <a routerLink="/">Catálogo</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">{{ l.Nome }}</span>
+    </nav>
+
+    <div class="detail">
+      <section class="gallery" aria-label="Galeria de imagens">
+        <div class="main-img">
+          @if (images()[selected()]; as img) {
+            <img [src]="url(img)" [alt]="'Capa do livro ' + l.Nome">
+          } @else {
+            <span class="placeholder"><i class="bi bi-book" aria-hidden="true"></i></span>
+          }
+        </div>
+        @if (images().length > 1) {
+          <div class="thumbs">
+            @for (img of images(); track img.IDImagemLivro) {
+              <button type="button" class="thumb" [class.is-active]="$index === selected()"
+                      [attr.aria-current]="$index === selected() ? 'true' : null" (click)="selected.set($index)">
+                <img [src]="url(img)" [alt]="'Imagem ' + ($index + 1) + ' do livro ' + l.Nome" loading="lazy">
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="info">
+        <h1 class="kg-title-editorial title">{{ l.Nome }}</h1>
+        <p class="author">por {{ l.AutorNome }}</p>
+
+        @if (!l.Disponivel) {
+          <span class="kg-badge kg-badge-neutral"><i class="bi bi-eye-slash" aria-hidden="true"></i> Indisponível</span>
+        }
+
+        <div class="actions">
+          @if (auth.role() === 'LEITOR') {
+            <button type="button" class="kg-btn kg-btn-secondary fav-action" [class.is-active]="isFav()"
+                    [attr.aria-pressed]="isFav()" (click)="toggleFav(l)">
+              <i class="bi" [class.bi-heart-fill]="isFav()" [class.bi-heart]="!isFav()" aria-hidden="true"></i>
+              {{ isFav() ? 'Nos seus favoritos' : 'Favoritar' }}
+            </button>
+          } @else if (!auth.isAuthenticated()) {
+            <a class="kg-btn kg-btn-secondary" routerLink="/login" [queryParams]="{ returnUrl: router.url }">
+              <i class="bi bi-heart" aria-hidden="true"></i> Entrar para favoritar
+            </a>
+          }
+          @if (canEdit()) {
+            <a class="kg-btn kg-btn-primary" [routerLink]="['/painel/livros', l.IDLivro, 'editar']">
+              <i class="bi bi-pencil" aria-hidden="true"></i> Editar publicação
+            </a>
+          }
+        </div>
+
+        <p class="description">{{ l.Descricao }}</p>
+      </section>
+    </div>
+  }
+}

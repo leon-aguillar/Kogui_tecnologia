@@ -1,3 +1,20 @@
+# Python
 .venv/
+venv/
+__pycache__/
+*.pyc
+
+# Configuração local (segredos)
 .env
+
+# Banco de dados local
+*.db
+
+# Imagens enviadas (mantém só a pasta vazia)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Front-end Angular
+frontend/node_modules/
+frontend/dist/
 frontend/.angular/

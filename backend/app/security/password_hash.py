@@ -1,5 +1,4 @@
-"""Hash seguro de senhas com bcrypt (funcoes puras, sem acesso ao banco).
-
+"""
 Usa a lib `bcrypt` diretamente; se ela nao estiver instalada, usa `passlib[bcrypt]`.
 """
 try:

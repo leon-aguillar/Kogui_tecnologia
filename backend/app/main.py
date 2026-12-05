@@ -12,6 +12,7 @@ from app.errors.tratador_de_erros import registrar_tratadores
 from app.routers.auth_router import router as auth_router
 from app.routers.escritores_router import router as escritores_router
 from app.routers.livros_gestao_router import router as livros_gestao_router
+from app.routers.livros_publicos_router import router as livros_publicos_router
 
 
 def criar_app() -> FastAPI:
@@ -45,6 +46,7 @@ def criar_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(escritores_router)
     app.include_router(livros_gestao_router)
+    app.include_router(livros_publicos_router)
 
     return app
 

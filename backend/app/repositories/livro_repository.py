@@ -1,9 +1,22 @@
-"""Consultas ao banco da tabela Livro (metodos de gestao). Sem regra de negocio."""
-from sqlalchemy import Select, func, select
+"""Consultas ao banco da tabela Livro. Sem regra de negocio."""
+from dataclasses import dataclass
+
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.livro import Livro
 from app.models.usuario import Usuario
+
+
+@dataclass(frozen=True)
+class FiltroLivros:
+    """Filtros combinaveis (todos opcionais). Textos comparam sem diferenciar maiusculas."""
+
+    id_autor: int | None = None  # livros de um escritor especifico
+    nome: str | None = None  # titulo contem o texto
+    autor: str | None = None  # nome do escritor contem o texto
+    busca: str | None = None  # titulo OU nome do escritor contem o texto
+    disponivel: bool | None = None
 
 
 class LivroRepository:
@@ -20,19 +33,36 @@ class LivroRepository:
         )
         return self.db.scalars(consulta).first()
 
+    def listar_publicos(
+        self,
+        *,
+        nome: str | None,
+        autor: str | None,
+        busca: str | None,
+        limit: int,
+        offset: int,
+    ) -> list[Livro]:
+        """Catalogo publico: somente livros disponiveis."""
+        filtro = FiltroLivros(nome=nome, autor=autor, busca=busca, disponivel=True)
+        return self._listar(filtro, limit=limit, offset=offset)
+
+    def contar_publicos(self, *, nome: str | None, autor: str | None, busca: str | None) -> int:
+        return self._contar(FiltroLivros(nome=nome, autor=autor, busca=busca, disponivel=True))
+
     def listar_do_autor(self, id_usuario: int, *, limit: int, offset: int) -> list[Livro]:
-        return self._listar(id_autor=id_usuario, limit=limit, offset=offset)
+        return self._listar(FiltroLivros(id_autor=id_usuario), limit=limit, offset=offset)
 
     def contar_do_autor(self, id_usuario: int) -> int:
-        return self._contar(id_autor=id_usuario)
+        return self._contar(FiltroLivros(id_autor=id_usuario))
 
     def listar_todos(
         self, *, autor: str | None, disponivel: bool | None, limit: int, offset: int
     ) -> list[Livro]:
-        return self._listar(autor=autor, disponivel=disponivel, limit=limit, offset=offset)
+        filtro = FiltroLivros(autor=autor, disponivel=disponivel)
+        return self._listar(filtro, limit=limit, offset=offset)
 
     def contar_todos(self, *, autor: str | None, disponivel: bool | None) -> int:
-        return self._contar(autor=autor, disponivel=disponivel)
+        return self._contar(FiltroLivros(autor=autor, disponivel=disponivel))
 
     # ----- escrita -----
 
@@ -52,36 +82,35 @@ class LivroRepository:
 
     # ----- internos -----
 
-    def _filtrar(
-        self,
-        consulta: Select,
-        *,
-        id_autor: int | None,
-        autor: str | None,
-        disponivel: bool | None,
-    ) -> Select:
-        if id_autor is not None:
-            consulta = consulta.where(Livro.IDUsuario == id_autor)
-        if autor:
-            consulta = consulta.join(Usuario, Usuario.IDUsuario == Livro.IDUsuario).where(
-                func.lower(Usuario.Nome).contains(autor.lower(), autoescape=True)
+    @staticmethod
+    def _filtrar(consulta: Select, filtro: FiltroLivros) -> Select:
+        if filtro.id_autor is not None:
+            consulta = consulta.where(Livro.IDUsuario == filtro.id_autor)
+        if filtro.disponivel is not None:
+            consulta = consulta.where(Livro.Disponivel == filtro.disponivel)
+        if filtro.nome:
+            consulta = consulta.where(
+                func.lower(Livro.Nome).contains(filtro.nome.lower(), autoescape=True)
             )
-        if disponivel is not None:
-            consulta = consulta.where(Livro.Disponivel == disponivel)
+        if filtro.autor or filtro.busca:
+            # O nome do escritor fica em Usuario: junta uma unica vez.
+            consulta = consulta.join(Usuario, Usuario.IDUsuario == Livro.IDUsuario)
+            if filtro.autor:
+                consulta = consulta.where(
+                    func.lower(Usuario.Nome).contains(filtro.autor.lower(), autoescape=True)
+                )
+            if filtro.busca:
+                texto = filtro.busca.lower()
+                consulta = consulta.where(
+                    or_(
+                        func.lower(Livro.Nome).contains(texto, autoescape=True),
+                        func.lower(Usuario.Nome).contains(texto, autoescape=True),
+                    )
+                )
         return consulta
 
-    def _listar(
-        self,
-        *,
-        limit: int,
-        offset: int,
-        id_autor: int | None = None,
-        autor: str | None = None,
-        disponivel: bool | None = None,
-    ) -> list[Livro]:
-        consulta = self._filtrar(
-            select(Livro), id_autor=id_autor, autor=autor, disponivel=disponivel
-        )
+    def _listar(self, filtro: FiltroLivros, *, limit: int, offset: int) -> list[Livro]:
+        consulta = self._filtrar(select(Livro), filtro)
         consulta = (
             consulta.options(joinedload(Livro.autor), selectinload(Livro.imagens))
             .order_by(Livro.CriadoEm.desc(), Livro.IDLivro.desc())
@@ -90,17 +119,6 @@ class LivroRepository:
         )
         return list(self.db.scalars(consulta).unique().all())
 
-    def _contar(
-        self,
-        *,
-        id_autor: int | None = None,
-        autor: str | None = None,
-        disponivel: bool | None = None,
-    ) -> int:
-        consulta = self._filtrar(
-            select(func.count(Livro.IDLivro)).select_from(Livro),
-            id_autor=id_autor,
-            autor=autor,
-            disponivel=disponivel,
-        )
+    def _contar(self, filtro: FiltroLivros) -> int:
+        consulta = self._filtrar(select(func.count(Livro.IDLivro)).select_from(Livro), filtro)
         return self.db.scalar(consulta) or 0

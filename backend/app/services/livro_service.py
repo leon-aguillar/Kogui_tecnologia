@@ -11,7 +11,7 @@ from app.models.perfil_usuario import PerfilUsuario
 from app.models.usuario import Usuario
 from app.repositories.livro_repository import LivroRepository
 from app.services.imagem_livro_service import ImagemLivroService
-from app.services.livro_permissao import pode_editar
+from app.services.livro_permissao import pode_editar, pode_ver
 from app.storage.validar_imagem import ArquivoEnviado
 
 
@@ -98,6 +98,38 @@ class LivroService:
             autor=autor.strip() if autor else None, disponivel=disponivel
         )
         return itens, total
+
+    # ----- catalogo publico -----
+
+    def listar_publicos(
+        self,
+        *,
+        page: int,
+        page_size: int,
+        nome: str | None,
+        autor: str | None,
+        busca: str | None,
+    ) -> tuple[list[Livro], int]:
+        """Catalogo publico: so livros disponiveis, mais recentes primeiro."""
+        filtros = {"nome": self._texto(nome), "autor": self._texto(autor), "busca": self._texto(busca)}
+        itens = self.livros.listar_publicos(
+            **filtros, limit=page_size, offset=(page - 1) * page_size
+        )
+        return itens, self.livros.contar_publicos(**filtros)
+
+    def obter(self, usuario: Usuario | None, id_livro: int) -> Livro:
+        """Detalhe do livro. Indisponivel so para o dono ou o BackOffice; para os
+        demais responde 404, sem revelar que o livro existe."""
+        livro = self.livros.buscar_por_id(id_livro)
+        if livro is None or not pode_ver(usuario, livro):
+            raise NaoEncontrado("Livro não encontrado.")
+        return livro
+
+    @staticmethod
+    def _texto(valor: str | None) -> str | None:
+        """Remove espacos das pontas; texto vazio vira None (sem filtro)."""
+        valor = valor.strip() if valor else ""
+        return valor or None
 
     # ----- internos -----
 

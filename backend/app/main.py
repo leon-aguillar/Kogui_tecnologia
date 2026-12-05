@@ -1,4 +1,4 @@
-"""Ponto de entrada da API: CORS, tratadores de erro, /uploads e Swagger.
+"""Ponto de entrada da API: CORS, tratadores de erro, /uploads, routers e Swagger.
 
 Executar (dentro de backend/): uvicorn app.main:app --reload
 Swagger em /docs, ReDoc em /redoc e OpenAPI em /openapi.json.
@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config.settings import get_settings
 from app.errors.tratador_de_erros import registrar_tratadores
+from app.routers.auth_router import router as auth_router
 
 
 def criar_app() -> FastAPI:
@@ -38,7 +39,8 @@ def criar_app() -> FastAPI:
     pasta_uploads.mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=pasta_uploads), name="uploads")
 
-    # Os routers de negocio sao registrados aqui nas proximas partes.
+    # Routers de negocio (um por parte).
+    app.include_router(auth_router)
 
     return app
 

@@ -1,0 +1,57 @@
+<div class="images-head">
+  <span class="kg-label" id="imagens-label">Imagens do livro</span>
+  @if (minReached()) {
+    <span class="kg-badge kg-badge-success kg-mono"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ count() }} imagens (mínimo atingido)</span>
+  } @else {
+    <span class="kg-badge kg-badge-warning kg-mono"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ count() }} de {{ minimo() }} imagens mínimas</span>
+  }
+</div>
+
+<div class="kg-dropzone" [class.is-dragover]="dragging()" role="button" tabindex="0"
+     aria-labelledby="imagens-label" (click)="picker.click()" (keydown.enter)="picker.click()"
+     (keydown.space)="$event.preventDefault(); picker.click()"
+     (dragover)="onDragOver($event)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+  <i class="bi bi-cloud-arrow-up drop-icon" aria-hidden="true"></i>
+  <p class="drop-title">Adicione pelo menos 3 imagens (PNG, JPG ou WebP)</p>
+  <p class="hint">Clique para selecionar ou arraste os arquivos até aqui.</p>
+</div>
+<input #picker class="file-input" type="file" accept="image/png,image/jpeg,image/webp" multiple
+       tabindex="-1" aria-hidden="true" (change)="onPick($event)">
+
+@if (notice()) {
+  <span class="kg-error-text">{{ notice() }}</span>
+}
+@if (erro()) {
+  <span class="kg-error-text">{{ erro() }}</span>
+}
+
+@if (images().length > 0) {
+  <ul class="previews">
+    @for (img of images(); track img.key) {
+      <li class="preview">
+        <div class="preview-img">
+          <img [src]="img.url" [alt]="'Pré-visualização da imagem ' + ($index + 1)">
+          @if ($index === 0) {
+            <span class="kg-badge kg-badge-success cover-tag">Capa (1)</span>
+          }
+        </div>
+        <div class="preview-actions">
+          <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm" [disabled]="$first"
+                  [attr.aria-label]="'Mover imagem ' + ($index + 1) + ' para a esquerda'"
+                  title="Mover para a esquerda" (click)="move($index, -1)">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm" [disabled]="$last"
+                  [attr.aria-label]="'Mover imagem ' + ($index + 1) + ' para a direita'"
+                  title="Mover para a direita" (click)="move($index, 1)">
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm"
+                  [attr.aria-label]="'Remover imagem ' + ($index + 1)" title="Remover imagem" (click)="remove($index)">
+            <i class="bi bi-trash3" aria-hidden="true"></i>
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+}

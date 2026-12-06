@@ -1,0 +1,67 @@
+<kg-page-header [title]="editing ? 'Editar livro' : 'Novo livro'"
+                [subtitle]="editing ? 'Atualize os dados, a visibilidade e as imagens da publicação.' : 'Preencha os dados e adicione ao menos 3 imagens.'" />
+
+@if (loadError()) {
+  <div class="kg-alert kg-alert-danger" role="alert">
+    <i class="bi bi-x-circle" aria-hidden="true"></i>
+    <span class="alert-text">{{ loadError() }}</span>
+    <a class="kg-btn kg-btn-secondary kg-btn-sm" [routerLink]="listRoute()">Voltar</a>
+  </div>
+} @else if (loading()) {
+  <kg-list-skeleton [count]="4" />
+} @else {
+  <form class="kg-card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (generalError()) {
+      <div class="kg-alert kg-alert-danger" role="alert">
+        <i class="bi bi-x-circle" aria-hidden="true"></i><span>{{ generalError() }}</span>
+      </div>
+    }
+
+    <div class="kg-field">
+      <label class="kg-label" for="nome">Nome</label>
+      <input id="nome" class="kg-input" [class.kg-input-error]="invalid('Nome')" type="text"
+             formControlName="Nome" [attr.aria-invalid]="invalid('Nome')">
+      @if (serverFields()['Nome']) {
+        <span class="kg-error-text">{{ serverFields()['Nome'] }}</span>
+      } @else if (invalid('Nome')) {
+        <span class="kg-error-text">Informe o nome do livro.</span>
+      }
+    </div>
+
+    <div class="kg-field">
+      <label class="kg-label" for="descricao">Descrição</label>
+      <textarea id="descricao" class="kg-textarea" [class.kg-input-error]="invalid('Descricao')" rows="8"
+                formControlName="Descricao" [attr.aria-invalid]="invalid('Descricao')"></textarea>
+      @if (serverFields()['Descricao']) {
+        <span class="kg-error-text">{{ serverFields()['Descricao'] }}</span>
+      } @else if (invalid('Descricao')) {
+        <span class="kg-error-text">Informe a descrição do livro.</span>
+      }
+    </div>
+
+    <div class="kg-field">
+      <div class="switch-row">
+        <label class="switch">
+          <input id="disponivel" type="checkbox" role="switch" formControlName="Disponivel">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <div class="switch-text">
+          <label class="kg-label" for="disponivel">Disponível para exibição pública</label>
+          <p class="hint">Quando desativado, o livro não aparece para visitantes e leitores.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="kg-field">
+      <kg-image-uploader [(images)]="images" [minimo]="minImages" [erro]="erroImagens()" />
+    </div>
+
+    <div class="form-actions">
+      <a class="kg-btn kg-btn-secondary" [routerLink]="listRoute()">Cancelar</a>
+      <button type="submit" class="kg-btn kg-btn-primary" [disabled]="saving()">
+        @if (saving()) { <kg-spinner /> }
+        {{ editing ? 'Salvar alterações' : 'Publicar livro' }}
+      </button>
+    </div>
+  </form>
+}

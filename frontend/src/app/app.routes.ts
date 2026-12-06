@@ -1,60 +1,60 @@
 import { Routes } from '@angular/router';
-import { guestGuard, panelHomeGuard, roleGuard } from './core/guards';
+import { guestGuard, panelHomeGuard, roleGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
     title: 'Entrar · kogui',
-    loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
+    loadComponent: () => import('./features/auth/login/login.component').then((m) => m.LoginComponent),
   },
   {
     path: 'cadastro',
     canActivate: [guestGuard],
     title: 'Criar conta · kogui',
-    loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent),
+    loadComponent: () => import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
   },
   {
     path: 'painel',
     canActivate: [roleGuard('ESCRITOR', 'BACKOFFICE')],
-    loadComponent: () => import('./layouts/panel-layout.component').then((m) => m.PanelLayoutComponent),
+    loadComponent: () => import('./layouts/panel-layout/panel-layout.component').then((m) => m.PanelLayoutComponent),
     children: [
       { path: '', pathMatch: 'full', canActivate: [panelHomeGuard], children: [] },
       {
         path: 'livros',
         canActivate: [roleGuard('ESCRITOR')],
         title: 'Meus livros · kogui',
-        loadComponent: () => import('./features/panel/my-books.component').then((m) => m.MyBooksComponent),
+        loadComponent: () => import('./features/panel/my-books/my-books.component').then((m) => m.MyBooksComponent),
       },
       {
         path: 'livros/novo',
         canActivate: [roleGuard('ESCRITOR')],
         title: 'Novo livro · kogui',
-        loadComponent: () => import('./features/panel/book-form.component').then((m) => m.BookFormComponent),
+        loadComponent: () => import('./features/panel/book-form/book-form.component').then((m) => m.BookFormComponent),
       },
       {
         path: 'livros/:id/editar',
         canActivate: [roleGuard('ESCRITOR', 'BACKOFFICE')],
         title: 'Editar livro · kogui',
-        loadComponent: () => import('./features/panel/book-form.component').then((m) => m.BookFormComponent),
+        loadComponent: () => import('./features/panel/book-form/book-form.component').then((m) => m.BookFormComponent),
       },
       {
         path: 'publicacoes',
         canActivate: [roleGuard('BACKOFFICE')],
         title: 'Todas as publicações · kogui',
-        loadComponent: () => import('./features/panel/all-books.component').then((m) => m.AllBooksComponent),
+        loadComponent: () => import('./features/panel/all-books/all-books.component').then((m) => m.AllBooksComponent),
       },
       {
         path: 'escritores',
         canActivate: [roleGuard('BACKOFFICE')],
         title: 'Escritores · kogui',
-        loadComponent: () => import('./features/panel/writers.component').then((m) => m.WritersComponent),
+        loadComponent: () => import('./features/panel/writers/writers.component').then((m) => m.WritersComponent),
       },
     ],
   },
   {
     path: '',
-    loadComponent: () => import('./layouts/public-layout.component').then((m) => m.PublicLayoutComponent),
+    loadComponent: () => import('./layouts/public-layout/public-layout.component').then((m) => m.PublicLayoutComponent),
     children: [
       {
         path: '',
@@ -77,12 +77,12 @@ export const routes: Routes = [
       {
         path: 'acesso-negado',
         title: 'Acesso negado · kogui',
-        loadComponent: () => import('./features/errors/forbidden.component').then((m) => m.ForbiddenComponent),
+        loadComponent: () => import('./features/errors/forbidden/forbidden.component').then((m) => m.ForbiddenComponent),
       },
       {
         path: '**',
         title: 'Página não encontrada · kogui',
-        loadComponent: () => import('./features/errors/not-found.component').then((m) => m.NotFoundComponent),
+        loadComponent: () => import('./features/errors/not-found/not-found.component').then((m) => m.NotFoundComponent),
       },
     ],
   },

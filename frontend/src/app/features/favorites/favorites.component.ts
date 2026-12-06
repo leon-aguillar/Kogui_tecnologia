@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { parseApiError } from '../../core/api-error';
-import { FavoritesService } from '../../core/favorites.service';
-import { Livro } from '../../core/models';
-import { BookCardComponent } from '../../shared/book-card.component';
-import { BookGridSkeletonComponent } from '../../shared/book-grid-skeleton.component';
-import { EmptyStateComponent } from '../../shared/empty-state.component';
-import { PageHeaderComponent } from '../../shared/page-header.component';
+import { parseApiError } from '../../core/http/api-error';
+import { FavoritesService } from '../../core/services/favorites.service';
+import { Livro } from '../../core/models/livro.model';
+import { BookCardComponent } from '../../shared/book-card/book-card.component';
+import { BookGridSkeletonComponent } from '../../shared/skeletons/book-grid-skeleton.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 
 @Component({
   selector: 'kg-favorites',

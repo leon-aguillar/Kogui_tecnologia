@@ -2,14 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, combineLatest, of, startWith, switchMap, tap } from 'rxjs';
-import { parseApiError } from '../../core/api-error';
-import { BooksService, CatalogQuery } from '../../core/books.service';
-import { Livro } from '../../core/models';
-import { BookCardComponent } from '../../shared/book-card.component';
-import { BookGridSkeletonComponent } from '../../shared/book-grid-skeleton.component';
-import { EmptyStateComponent } from '../../shared/empty-state.component';
-import { PageHeaderComponent } from '../../shared/page-header.component';
-import { PaginationComponent } from '../../shared/pagination.component';
+import { parseApiError } from '../../core/http/api-error';
+import { BooksService, CatalogQuery } from '../../core/services/books.service';
+import { Livro } from '../../core/models/livro.model';
+import { BookCardComponent } from '../../shared/book-card/book-card.component';
+import { BookGridSkeletonComponent } from '../../shared/skeletons/book-grid-skeleton.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
+import { PaginationComponent } from '../../shared/pagination/pagination.component';
 
 const TIPO_LABEL = { todos: 'Busca', titulo: 'Título', autor: 'Autor' } as const;
 

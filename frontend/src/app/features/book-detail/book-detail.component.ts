@@ -2,13 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
-import { parseApiError } from '../../core/api-error';
-import { AuthService } from '../../core/auth.service';
-import { imageUrl, sortedImages } from '../../core/book-utils';
-import { BooksService } from '../../core/books.service';
-import { FavoritesService } from '../../core/favorites.service';
-import { ImagemLivro, Livro } from '../../core/models';
-import { EmptyStateComponent } from '../../shared/empty-state.component';
+import { parseApiError } from '../../core/http/api-error';
+import { AuthService } from '../../core/auth/auth.service';
+import { imageUrl, sortedImages } from '../../core/utils/book-utils';
+import { BooksService } from '../../core/services/books.service';
+import { FavoritesService } from '../../core/services/favorites.service';
+import { ImagemLivro, Livro } from '../../core/models/livro.model';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 
 @Component({
   selector: 'kg-book-detail',

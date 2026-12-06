@@ -6,6 +6,7 @@ import { parseApiError } from '../../../core/http/api-error';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../core/feedback/toast.service';
 import { SpinnerComponent } from '../../../shared/spinner/spinner.component';
+import { LIMITES, REGEX_EMAIL, mensagemDeErro } from '../../../core/utils/form-errors';
 
 type Field = 'Nome' | 'Email' | 'Login' | 'Senha';
 
@@ -22,10 +23,10 @@ export class RegisterComponent {
   private readonly toast = inject(ToastService);
 
   protected readonly form = this.fb.nonNullable.group({
-    Nome: ['', [Validators.required, Validators.pattern(/\S/)]],
-    Email: ['', [Validators.required, Validators.email]],
-    Login: ['', [Validators.required, Validators.pattern(/\S/)]],
-    Senha: ['', [Validators.required]],
+    Nome: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITES.Nome)]],
+    Email: ['', [Validators.required, Validators.pattern(REGEX_EMAIL), Validators.maxLength(LIMITES.Email)]],
+    Login: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITES.Login)]],
+    Senha: ['', [Validators.required, Validators.minLength(LIMITES.SenhaMin), Validators.maxLength(LIMITES.SenhaMax)]],
   });
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);
@@ -35,6 +36,10 @@ export class RegisterComponent {
   protected invalid(name: Field): boolean {
     const c = this.form.controls[name];
     return (c.invalid && (c.touched || this.submitted())) || !!this.serverFields()[name];
+  }
+
+  protected erro(campo: Field, obrigatorio: string): string {
+    return mensagemDeErro(this.form.controls[campo], obrigatorio);
   }
 
   protected submit(): void {

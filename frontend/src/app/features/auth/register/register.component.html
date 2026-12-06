@@ -23,7 +23,7 @@
         @if (serverFields()['Nome']) {
           <span class="kg-error-text">{{ serverFields()['Nome'] }}</span>
         } @else if (invalid('Nome')) {
-          <span class="kg-error-text">Informe seu nome.</span>
+          <span class="kg-error-text">{{ erro('Nome', 'Informe seu nome.') }}</span>
         }
       </div>
       <div class="kg-field">
@@ -33,7 +33,7 @@
         @if (serverFields()['Email']) {
           <span class="kg-error-text">{{ serverFields()['Email'] }}</span>
         } @else if (invalid('Email')) {
-          <span class="kg-error-text">Informe um e-mail válido.</span>
+          <span class="kg-error-text">{{ erro('Email', 'Informe um e-mail válido.') }}</span>
         }
       </div>
       <div class="kg-field">
@@ -43,7 +43,7 @@
         @if (serverFields()['Login']) {
           <span class="kg-error-text">{{ serverFields()['Login'] }}</span>
         } @else if (invalid('Login')) {
-          <span class="kg-error-text">Informe um login.</span>
+          <span class="kg-error-text">{{ erro('Login', 'Informe um login.') }}</span>
         }
       </div>
       <div class="kg-field">
@@ -53,7 +53,7 @@
         @if (serverFields()['Senha']) {
           <span class="kg-error-text">{{ serverFields()['Senha'] }}</span>
         } @else if (invalid('Senha')) {
-          <span class="kg-error-text">Informe uma senha.</span>
+          <span class="kg-error-text">{{ erro('Senha', 'Informe uma senha.') }}</span>
         }
       </div>
       <button type="submit" class="kg-btn kg-btn-primary block" [disabled]="saving()">

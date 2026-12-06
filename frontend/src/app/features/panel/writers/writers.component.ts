@@ -14,6 +14,7 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { PaginationComponent } from '../../../shared/pagination/pagination.component';
 import { SpinnerComponent } from '../../../shared/spinner/spinner.component';
+import { LIMITES, REGEX_EMAIL, mensagemDeErro } from '../../../core/utils/form-errors';
 
 type Field = 'Nome' | 'Email' | 'Login' | 'Senha';
 
@@ -53,10 +54,10 @@ export class WritersComponent {
   protected readonly serverFields = signal<Record<string, string>>({});
 
   protected readonly form = this.fb.nonNullable.group({
-    Nome: ['', [Validators.required, Validators.pattern(/\S/)]],
-    Email: ['', [Validators.required, Validators.email]],
-    Login: ['', [Validators.required, Validators.pattern(/\S/)]],
-    Senha: ['', [Validators.required]],
+    Nome: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITES.Nome)]],
+    Email: ['', [Validators.required, Validators.pattern(REGEX_EMAIL), Validators.maxLength(LIMITES.Email)]],
+    Login: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITES.Login)]],
+    Senha: ['', [Validators.required, Validators.minLength(LIMITES.SenhaMin), Validators.maxLength(LIMITES.SenhaMax)]],
   });
 
   private readonly load$ = new Subject<void>();
@@ -97,6 +98,10 @@ export class WritersComponent {
   protected invalid(name: Field): boolean {
     const c = this.form.controls[name];
     return (c.invalid && (c.touched || this.submitted())) || !!this.serverFields()[name];
+  }
+
+  protected erro(campo: Field, obrigatorio: string): string {
+    return mensagemDeErro(this.form.controls[campo], obrigatorio);
   }
 
   protected openModal(syncUrl = true): void {

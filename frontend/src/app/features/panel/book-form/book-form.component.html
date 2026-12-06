@@ -24,7 +24,7 @@
       @if (serverFields()['Nome']) {
         <span class="kg-error-text">{{ serverFields()['Nome'] }}</span>
       } @else if (invalid('Nome')) {
-        <span class="kg-error-text">Informe o nome do livro.</span>
+        <span class="kg-error-text">{{ erro('Nome', 'Informe o nome do livro.') }}</span>
       }
     </div>
 

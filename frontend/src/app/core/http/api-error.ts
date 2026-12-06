@@ -18,6 +18,34 @@ const DEFAULT_MESSAGES: Record<number, string> = {
   500: 'Erro interno no servidor. Tente novamente em instantes.',
 };
 
+/** Traduz um item de erro de validacao do Pydantic (detail do 422) para portugues. */
+function traduzirValidacao(item: { type?: string; msg?: unknown; ctx?: Record<string, unknown> }, campo: string): string {
+  switch (item.type) {
+    case 'missing':
+      return 'Campo obrigatório.';
+    case 'string_too_short': {
+      const min = Number(item.ctx?.['min_length']);
+      return min > 1 ? `Use pelo menos ${min} caracteres.` : 'Campo obrigatório.';
+    }
+    case 'string_too_long': {
+      const max = Number(item.ctx?.['max_length']);
+      return max ? `Use no máximo ${max} caracteres.` : 'Texto muito longo.';
+    }
+    case 'string_pattern_mismatch':
+      if (campo === 'Email') {
+        return 'Informe um e-mail válido.';
+      }
+      return ['Nome', 'Descricao', 'Login'].includes(campo) ? 'Campo obrigatório.' : 'Valor inválido.';
+    case 'bool_parsing':
+    case 'bool_type':
+    case 'int_parsing':
+    case 'json_invalid':
+      return 'Valor inválido.';
+    default:
+      return typeof item.msg === 'string' ? item.msg : 'Valor inválido.';
+  }
+}
+
 export function parseApiError(err: unknown): ApiError {
   if (!(err instanceof HttpErrorResponse)) {
     return { status: -1, message: 'Ocorreu um erro inesperado.', fields: {} };
@@ -36,7 +64,7 @@ export function parseApiError(err: unknown): ApiError {
     for (const item of detail) {
       const loc: unknown[] = Array.isArray(item?.loc) ? item.loc : [];
       const field = loc.length ? String(loc[loc.length - 1]) : '';
-      const msg = typeof item?.msg === 'string' ? item.msg : 'Valor inválido.';
+      const msg = traduzirValidacao(item ?? {}, field);
       if (field && field !== 'body') {
         fields[field] = msg;
       } else {

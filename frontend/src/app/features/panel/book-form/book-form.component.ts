@@ -7,6 +7,7 @@ import { imageUrl, sortedImages } from '../../../core/utils/book-utils';
 import { BooksService } from '../../../core/services/books.service';
 import { MIN_IMAGENS } from '../../../core/models/livro.model';
 import { ToastService } from '../../../core/feedback/toast.service';
+import { LIMITES, REGEX_EMAIL, mensagemDeErro } from '../../../core/utils/form-errors';
 import { ListSkeletonComponent } from '../../../shared/skeletons/list-skeleton.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { SpinnerComponent } from '../../../shared/spinner/spinner.component';
@@ -41,7 +42,7 @@ export class BookFormComponent implements OnInit {
   protected readonly editing = this.bookId !== null;
 
   protected readonly form = this.fb.nonNullable.group({
-    Nome: ['', [Validators.required, Validators.pattern(/\S/)]],
+    Nome: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(LIMITES.NomeLivro)]],
     Descricao: ['', [Validators.required, Validators.pattern(/\S/)]],
     Disponivel: [true],
   });
@@ -112,6 +113,10 @@ export class BookFormComponent implements OnInit {
   protected invalid(name: 'Nome' | 'Descricao'): boolean {
     const c = this.form.controls[name];
     return (c.invalid && (c.touched || this.submitted())) || !!this.serverFields()[name];
+  }
+
+  protected erro(campo: 'Nome' | 'Descricao', obrigatorio: string): string {
+    return mensagemDeErro(this.form.controls[campo], obrigatorio);
   }
 
   // ----- envio -----

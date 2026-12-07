@@ -1,5 +1,5 @@
 # Sobe o sistema completo: PostgreSQL + API (FastAPI) + front-end (Angular servido pelo Nginx).
-#   Copy-Item .env.example .env
+#   cp .env.example .env
 #   docker compose up --build
 name: kogui
 
@@ -16,7 +16,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kogui}
       POSTGRES_USER: ${POSTGRES_USER:-kogui}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Crie o arquivo .env (Copy-Item .env.example .env)}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Crie o arquivo .env (cp .env.example .env)}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -38,14 +38,14 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kogui}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-kogui}
-      JWT_SECRET: ${JWT_SECRET:?Crie o arquivo .env (Copy-Item .env.example .env)}
+      JWT_SECRET: ${JWT_SECRET:?Crie o arquivo .env (cp .env.example .env)}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
       UPLOAD_DIR: /app/uploads
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
       ADMIN_NOME: ${ADMIN_NOME:-Administrador}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kogui.com}
       ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
-      ADMIN_SENHA: ${ADMIN_SENHA:?Crie o arquivo .env (Copy-Item .env.example .env)}
+      ADMIN_SENHA: ${ADMIN_SENHA:?Crie o arquivo .env (cp .env.example .env)}
       SEED_DEMO: ${SEED_DEMO:-true}
     volumes:
       - uploads:/app/uploads

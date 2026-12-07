@@ -1,0 +1,72 @@
+# Sobe o sistema completo: PostgreSQL + API (FastAPI) + front-end (Angular servido pelo Nginx).
+#   Copy-Item .env.example .env
+#   docker compose up --build
+name: kogui
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kogui}
+      POSTGRES_USER: ${POSTGRES_USER:-kogui}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Crie o arquivo .env (Copy-Item .env.example .env)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Só na máquina local, para inspecionar com DBeaver, psql etc.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    logging: *logging
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kogui}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-kogui}
+      JWT_SECRET: ${JWT_SECRET:?Crie o arquivo .env (Copy-Item .env.example .env)}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      UPLOAD_DIR: /app/uploads
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
+      ADMIN_NOME: ${ADMIN_NOME:-Administrador}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kogui.com}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_SENHA: ${ADMIN_SENHA:?Crie o arquivo .env (Copy-Item .env.example .env)}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "8000:8000"
+    logging: *logging
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # URL da API vista pelo NAVEGADOR (não pelo container).
+        API_URL: ${API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "4200:8080"
+    logging: *logging
+
+volumes:
+  pgdata:
+  uploads:

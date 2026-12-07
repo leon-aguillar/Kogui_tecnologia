@@ -1,0 +1,5 @@
+# Mantém finais de linha LF nos arquivos que rodam dentro de containers Linux
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf

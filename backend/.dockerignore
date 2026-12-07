@@ -1,0 +1,16 @@
+# Nada disto deve entrar na imagem (principalmente segredos e dados locais)
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+kogui.db
+uploads/
+tests/
+.git
+.gitignore
+.vscode/
+.idea/

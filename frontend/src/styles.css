@@ -515,3 +515,8 @@ a:hover { color: var(--kg-brand-strong); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Celular: campos com 16px evitam o zoom automático do iOS ao focar. */
+@media (max-width: 767px) {
+  .kg-input, .kg-select, .kg-textarea { font-size: 1rem; }
+}

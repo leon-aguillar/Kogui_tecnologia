@@ -34,25 +34,6 @@ class Settings(BaseSettings):
     ADMIN_LOGIN: str | None = None
     ADMIN_SENHA: str | None = None
 
-      
-      
-        # Escritor de demonstração (seed)
-    ESCRITOR_NOME: str = "Escritor Demo"
-    ESCRITOR_EMAIL: str = "escritor@kogui.com"
-    ESCRITOR_LOGIN: str = "escritor"
-    ESCRITOR_SENHA: str = "kogui123"
-
-
-
-
-    # Leitor de demonstração (seed)
-    LEITOR_NOME: str = "Leitor Demo"
-    LEITOR_EMAIL: str = "leitor@kogui.com"
-    LEITOR_LOGIN: str = "leitor"
-    LEITOR_SENHA: str = "kogui123"
-
-
-
 
     @field_validator("DATABASE_URL")
     @classmethod

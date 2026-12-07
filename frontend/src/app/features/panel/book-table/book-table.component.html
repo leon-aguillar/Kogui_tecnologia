@@ -4,8 +4,8 @@
       <tr>
         <th scope="col">Livro</th>
         <th scope="col">Status</th>
-        <th scope="col">Imagens</th>
-        <th scope="col">Atualizado</th>
+        <th scope="col" class="col-hide-sm">Imagens</th>
+        <th scope="col" class="col-hide-sm">Atualizado</th>
         <th scope="col" class="col-actions">Ações</th>
       </tr>
     </thead>
@@ -34,13 +34,13 @@
               <span class="kg-badge kg-badge-neutral"><i class="bi bi-eye-slash" aria-hidden="true"></i> Indisponível</span>
             }
           </td>
-          <td><span class="kg-mono meta">{{ l.Imagens.length }} imgs</span></td>
-          <td><span class="kg-mono meta">{{ l.AtualizadoEm | date: 'dd/MM/yyyy' }}</span></td>
+          <td class="col-hide-sm"><span class="kg-mono meta">{{ l.Imagens.length }} imgs</span></td>
+          <td class="col-hide-sm"><span class="kg-mono meta">{{ l.AtualizadoEm | date: 'dd/MM/yyyy' }}</span></td>
           <td class="col-actions">
             <div class="actions">
               <a class="kg-btn kg-btn-ghost kg-btn-sm" [routerLink]="['/painel/livros', l.IDLivro, 'editar']"
                  [attr.aria-label]="'Editar ' + l.Nome">
-                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                <i class="bi bi-pencil" aria-hidden="true"></i> <span class="btn-label">Editar</span>
               </a>
               <button type="button" class="kg-btn kg-btn-ghost kg-btn-sm" [disabled]="pending().has(l.IDLivro)"
                       [attr.aria-label]="(l.Disponivel ? 'Ocultar ' : 'Disponibilizar ') + l.Nome"
@@ -50,7 +50,7 @@
                 } @else {
                   <i class="bi" [class.bi-eye-slash]="l.Disponivel" [class.bi-eye]="!l.Disponivel" aria-hidden="true"></i>
                 }
-                {{ l.Disponivel ? 'Ocultar' : 'Disponibilizar' }}
+                <span class="btn-label">{{ l.Disponivel ? 'Ocultar' : 'Disponibilizar' }}</span>
               </button>
             </div>
           </td>

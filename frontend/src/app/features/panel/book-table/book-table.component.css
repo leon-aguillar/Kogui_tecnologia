@@ -19,3 +19,9 @@
 .meta { font-size: .8rem; color: var(--kg-muted); white-space: nowrap; }
 .col-actions { text-align: right; }
 .actions { display: inline-flex; gap: 4px; justify-content: flex-end; white-space: nowrap; }
+
+/* Celular: some Imagens/Atualizado e os botões viram só ícone, para Editar e Ocultar ficarem visíveis sem rolar de lado. */
+@media (max-width: 767px) {
+  .col-hide-sm, .btn-label { display: none; }
+  .book-cell { min-width: 0; }
+}

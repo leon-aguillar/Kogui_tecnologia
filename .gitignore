@@ -10,6 +10,10 @@ __pycache__/
 # Banco de dados local
 *.db
 
+# Cache de testes
+.pytest_cache/
+.vscode/
+
 # Imagens enviadas (mantém só a pasta vazia)
 backend/uploads/*
 !backend/uploads/.gitkeep

@@ -52,3 +52,8 @@
 .sg-title { font-size: .875rem; font-weight: 600; color: var(--kg-ink); }
 .sg-sub { font-size: .78rem; color: var(--kg-muted); }
 .sg-status { padding: 10px; font-size: .84rem; color: var(--kg-muted); }
+
+/* Celular: 16px evita o zoom automático do iOS ao focar no campo (iOS). */
+@media (max-width: 767px) {
+  .sb-input { font-size: 1rem; }
+}

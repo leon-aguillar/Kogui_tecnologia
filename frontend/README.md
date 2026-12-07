@@ -18,11 +18,11 @@ npm start          # http://localhost:4200
 npm run build      # saída em dist/kogui-frontend
 ```
 
-A URL da API fica em `src/environments/environment.ts` (`apiUrl`). Habilite CORS para `http://localhost:4200` na API.
+A URL da API fica em `src/environments/environment.ts` (`apiUrl`). A API já libera CORS para `http://localhost:4200` (variável `CORS_ORIGINS`).
 
 ## Design system
 
-- `src/styles.css` é a cópia **exata** do Apêndice A do design system (tokens, layouts, botões, formulários, cards, tabelas, badges, dropzone, skeleton).
+- `src/styles.css` concentra os tokens `--kg-*` e os estilos globais (layouts, botões, formulários, cards, tabelas, badges, dropzone, skeleton).
 - Fontes (Source Serif 4, IBM Plex Sans/Mono) vêm do `@import` do próprio `styles.css`; os ícones, do pacote `bootstrap-icons` (ver `angular.json`).
 - Nenhum `style="..."` nos templates. Os `.css` de componente usam somente variáveis `--kg-*`.
 
@@ -40,7 +40,7 @@ A URL da API fica em `src/environments/environment.ts` (`apiUrl`). Habilite CORS
 | `/painel/publicacoes` | `BACKOFFICE` | Todas as publicações (filtro por autor/status) |
 | `/painel/escritores` | `BACKOFFICE` | Lista + modal de cadastro (`?novo=1` abre o modal) |
 
-Guards por perfil em `core/guards.ts`; interceptor JWT em `core/auth.interceptor.ts`
+Guards por perfil em `core/auth/auth.guards.ts`; interceptor JWT em `core/auth/auth.interceptor.ts`
 (401 com sessão ativa → logout + redirecionamento ao login).
 
 ## Estrutura
@@ -68,9 +68,9 @@ src/app
 Cada componente fica na própria pasta, com `.ts`, `.html` e `.css` lado a lado quando há template ou estilo externo.
 Dois estilos são compartilhados: `features/auth/auth.css` (login e cadastro) e `features/panel/panel-page.css` (listagens do painel).
 
-## Contrato assumido com a API
+## Integração com a API
 
-O enunciado não define os endpoints; o front assume o contrato abaixo (ajuste em `core/*.service.ts` se o seu diferir).
+Endpoints consumidos pelo front, implementados em `core/services/*.service.ts` (a documentação completa está no Swagger da API, em `/docs`).
 Campos de entidades seguem o PascalCase do modelo UML; envelopes e query params usam snake_case.
 
 | Método e rota | Descrição |
@@ -90,7 +90,7 @@ Campos de entidades seguem o PascalCase do modelo UML; envelopes e query params 
 **Formulário de livro (multipart):** `Nome`, `Descricao`, `Disponivel` (`true`/`false`), `Imagens` (um ou mais arquivos novos)
 e `Ordem`, um JSON com a sequência final das imagens, por exemplo `["existente:12","nova:0","existente:15"]`
 (`existente:<IDImagemLivro>` mantém a imagem; `nova:<índice>` aponta para o arquivo na ordem enviada).
-Imagens existentes ausentes de `Ordem` devem ser removidas pela API. `Caminho` é resolvido contra `apiUrl`.
+Imagens existentes ausentes de `Ordem` são removidas pela API. `Caminho` é resolvido contra `apiUrl`.
 
 **Erros:** o front lê `detail` no padrão FastAPI (texto ou lista de validações do 422, mapeada por campo) e
 cai em mensagens padrão para 400/401/403/404/422/5xx e falha de rede.

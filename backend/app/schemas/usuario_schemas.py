@@ -56,4 +56,4 @@ class NovoUsuarioBase(BaseModel):
 
 
 class EscritorCreateRequest(NovoUsuarioBase):
-    """Corpo de POST /escritores (usado na Parte 4)."""
+    """Corpo de POST /escritores (cadastro de escritor pelo BackOffice)."""

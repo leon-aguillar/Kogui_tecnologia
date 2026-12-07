@@ -433,20 +433,6 @@ O PDF segue a estrutura da ISO/IEC/IEEE 15026-4 (afirmações de garantia com ev
 
 ---
 
-## Limitações e próximos passos
-
-Ficaram de fora de propósito, para priorizar um sistema funcional e bem estruturado:
-
-- **Testes automatizados no Front-End** (hoje só o Back-End tem testes). Os primeiros candidatos: guards, interceptor e a caixa de busca.
-- **Limite de tentativas de login** (rate limiting) e **HTTPS**: em produção, um proxy com TLS na frente do Compose.
-- **Token no `localStorage`**: simples, mas exposto se houvesse uma falha de XSS; uma alternativa é cookie `HttpOnly`.
-- **Imagens servidas sem autenticação** pela pasta `/uploads` (nomes em UUID, não adivinháveis).
-- **Miniaturas e armazenamento de objetos** para as imagens.
-
-Os pontos acima também estão descritos, com mais detalhe, no PDF da pasta `docs/`.
-
----
-
 ## Autor
 
 **Leon Aguillar** · [github.com/leon-aguillar](https://github.com/leon-aguillar)

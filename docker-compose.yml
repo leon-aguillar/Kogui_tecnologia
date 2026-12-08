@@ -67,6 +67,24 @@ services:
       - "4200:8080"
     logging: *logging
 
+  # Testes automatizados do Back-End. Não sobe com "docker compose up" (profile "tests").
+  #   docker compose run --rm tests              -> PostgreSQL (banco "<POSTGRES_DB>_test")
+  #   docker compose run --rm tests --db sqlite  -> SQLite temporário
+  tests:
+    build: ./backend
+    profiles: ["tests"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TEST_POSTGRES_URL: postgresql+psycopg://${POSTGRES_USER:-kogui}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-kogui}_test
+    volumes:
+      # A pasta tests/ fica fora da imagem da API (.dockerignore); aqui ela é montada só para leitura.
+      - ./backend/tests:/app/tests:ro
+    entrypoint: ["pytest", "-p", "no:cacheprovider"]
+    command: ["--db", "postgres"]
+    logging: *logging
+
 volumes:
   pgdata:
   uploads:

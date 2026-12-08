@@ -39,7 +39,7 @@ Projeto desenvolvido para o **Teste Desenvolvedor FullStack da Kogui**. Este REA
 | API dockerizada (Dockerfile e docker-compose) | Entregue. O sistema inteiro sobe com um comando. |
 | PostgreSQL dockerizado no lugar do SQLite | Entregue, com volume, healthcheck e migrations automáticas. O SQLite continua funcionando para quem roda sem Docker. |
 | Documentação da API e do Portal em PDF (ISO/IEC/IEEE 15026-4) | Entregue, na pasta `docs/`. |
-| Testes automatizados | 154 testes no Back-End: autenticação, autorização por perfil, regra das 3 imagens, upload, visibilidade, favoritos, filtros e erros. |
+| Testes automatizados | 154 testes no Back-End: autenticação, autorização por perfil, regra das 3 imagens, upload, visibilidade, favoritos, filtros e erros. A mesma suíte roda em PostgreSQL e em SQLite. |
 | Seed de dados para demonstração | BackOffice, 3 escritores, 1 leitor e 10 livros com imagens. Idempotente. |
 | Variáveis de ambiente | Toda configuração vem do `.env`; nenhum segredo no código. |
 | Commits organizados | Histórico por etapa do projeto. |
@@ -99,6 +99,7 @@ docker compose up --build -d     # sobe em segundo plano
 docker compose logs -f api       # acompanha os logs da API
 docker compose down              # para tudo (mantém os dados)
 docker compose down -v           # para tudo e APAGA banco e imagens enviadas (recomeça do zero)
+docker compose run --rm tests    # roda os testes no PostgreSQL (detalhes em "Testes")
 ```
 
 ---
@@ -364,15 +365,23 @@ Convenções: token em `Authorization: Bearer <token>`; listas paginadas com `?p
 
 ## Testes
 
-Os testes do Back-End usam um banco SQLite temporário e **nunca tocam nos seus dados** (a suíte se recusa a rodar contra outro banco).
+A mesma suíte roda em **PostgreSQL** ou em **SQLite**. O banco é escolhido pelo comando:
+
+| Onde | Banco | Comando (na raiz do projeto, com o `.env` criado) |
+|---|---|---|
+| Docker | PostgreSQL | `docker compose run --rm tests` |
+| Docker | SQLite | `docker compose run --rm tests --db sqlite` |
+
+Sem Docker, dentro de `backend/` com o ambiente virtual ativo (ver [Rodando sem Docker](#rodando-sem-docker)):
 
 ```powershell
-cd backend
-.venv\Scripts\Activate.ps1      # Linux/macOS: source .venv/bin/activate
-python -m pytest -q
+python -m pytest -q                  # SQLite (padrão, nada a instalar)
+python -m pytest -q --db postgres    # PostgreSQL em localhost (requer: pip install "psycopg[binary]" e docker compose up -d db)
 ```
 
-Resultado esperado: **154 passed**. Cobrem autenticação (token inválido, expirado, adulterado), autorização por perfil, regra das 3 imagens, upload, visibilidade, favoritos, filtros e formato dos erros.
+O cabeçalho da execução mostra o banco em uso (`banco dos testes: postgres`). Resultado esperado nos dois: **154 passed**. Cobrem autenticação (token inválido, expirado, adulterado), autorização por perfil, regra das 3 imagens, upload, visibilidade, favoritos, filtros e formato dos erros.
+
+Os testes **nunca tocam nos seus dados**. No SQLite usam um arquivo temporário. No PostgreSQL usam um banco separado, `kogui_test` (o nome do `POSTGRES_DB` com o sufixo `_test`), criado automaticamente na primeira execução. A suíte se recusa a rodar em qualquer banco cujo nome não termine em `_test`, porque cada teste apaga e recria as tabelas.
 
 ---
 
@@ -381,7 +390,8 @@ Resultado esperado: **154 passed**. Cobrem autenticação (token inválido, expi
 | Decisão | Por quê | Custo ou alternativa |
 |---|---|---|
 | **Regras no Back-End, em camadas** (router → service → repository) | O enunciado exige que o Front não seja a única barreira; camadas deixam cada regra em um lugar testável. | Mais arquivos do que um CRUD direto no router. |
-| **PostgreSQL no Docker, SQLite no uso local e nos testes** | Atende o diferencial D2 e mantém o requisito original (SQLite) para quem roda sem Docker. O mesmo código e as mesmas migrations rodam nos dois. | O driver do Postgres (`psycopg`) é instalado só na imagem Docker. |
+| **PostgreSQL no Docker, SQLite no uso local** | Atende o diferencial D2 e mantém o requisito original (SQLite) para quem roda sem Docker. O mesmo código e as mesmas migrations rodam nos dois. | O driver do Postgres (`psycopg`) é instalado só na imagem Docker. |
+| **Uma suíte de testes, dois bancos** (`--db sqlite` ou `--db postgres`) | Prova que o código funciona nos dois bancos sem duplicar testes. O Postgres é mais rígido (tipos, fuso horário, chaves estrangeiras) e pega erros que o SQLite deixaria passar. | No Postgres a suíte é um pouco mais lenta, pois recria as tabelas a cada teste. |
 | **Alembic para o schema** | Estrutura versionada e reproduzível, igual no SQLite e no Postgres. | Uma migration inicial única, por ser projeto novo. |
 | **JWT (HS256) com perfil lido do banco** | Token simples, sem estado. Ler o perfil e o estado "ativo" do banco a cada requisição evita que um token antigo conceda permissão. | Não há revogação de token antes de expirar (60 min). |
 | **bcrypt direto** | Hash de senha com salt, padrão consolidado. | Senhas acima de 72 bytes são truncadas (limite do algoritmo). |
@@ -409,7 +419,7 @@ Resultado esperado: **154 passed**. Cobrem autenticação (token inválido, expi
 | **D1** API dockerizada (Dockerfile e docker-compose) | Feito | `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` · [Início rápido](#início-rápido-docker) |
 | **D2** PostgreSQL dockerizado no lugar do SQLite | Feito | serviço `db` no `docker-compose.yml` (volume `pgdata`, healthcheck) |
 | **D3** Documentação da API e do Portal em PDF (ISO/IEC/IEEE 15026-4) | Feito | [`docs/Kogui_Documentacao_API_Portal_ISO15026-4.pdf`](docs/Kogui_Documentacao_API_Portal_ISO15026-4.pdf) |
-| Testes automatizados | 154 testes no Back-End | `backend/tests` · [Testes](#testes) |
+| Testes automatizados | 154 testes no Back-End, em PostgreSQL e SQLite | `backend/tests` · serviço `tests` no `docker-compose.yml` · [Testes](#testes) |
 | Seed de dados para demonstração | Feito | `backend/seed/` · variável `SEED_DEMO` |
 | Variáveis de ambiente | Feito | `.env.example` · [Variáveis de ambiente](#variáveis-de-ambiente) |
 | Commits organizados | Histórico no Git | `git log --oneline` |

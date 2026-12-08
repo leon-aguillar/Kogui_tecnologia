@@ -55,9 +55,9 @@ Há dois jeitos de executar o projeto. Escolha um:
 | **Docker** (recomendado) | Git e [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Docker Engine com Compose v2) | `git --version` · `docker --version` · `docker compose version` |
 | **Sem Docker** | Git, Python 3.13 ou superior, Node.js 20 ou 22 (22 recomendado; são as versões suportadas pelo Angular 19), npm e Angular CLI 19 (instalado pelo `npm install`, ver abaixo) | `git --version` · `python --version` · `node --version` · `npm --version` · `npx ng version` (dentro de `frontend/`, após o `npm install`) |
 
-**Angular CLI:** não precisa instalar globalmente. Ele é dependência de desenvolvimento do projeto (`@angular/cli` 19 no `frontend/package.json`) e vem com o `npm install`. O `npm start` já usa essa versão local, e isso evita conflito com um Angular CLI de outra versão instalado na máquina. No modo Docker nada disso é necessário, porque o front é compilado dentro do container.
+**Angular CLI:** não precisa instalar globalmente. Ele é dependência de desenvolvimento do projeto (`@angular/cli` 19 no `frontend/package.json`) e vem com o `npm install`. O `npm start` já usa essa versão local, e isso evita conflito com um Angular CLI de outra versão instalado na máquina. No modo Docker nada disso é necessário, porque o Front-End é compilado dentro do contêiner.
 
-Portas livres: `4200` (Portal), `8000` (API) e, no Docker, `5432` (PostgreSQL). Os comandos servem para PowerShell (Windows), Linux e macOS; onde há diferença entre sistemas (ativar o ambiente virtual), a variante está indicada ao lado.
+Portas livres: `4200` (Portal), `8000` (API) e, no Docker, `5432` (PostgreSQL). Os comandos servem para PowerShell (Windows), Git Bash, Linux e macOS; onde há diferença entre sistemas (ativar o ambiente virtual), a variante está indicada ao lado.
 
 ---
 
@@ -72,9 +72,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Os comandos acima funcionam no PowerShell (Windows), no terminal do Linux e do macOS e no Git Bash.
-
-A primeira execução baixa as imagens e compila o front (alguns minutos). Quando os três serviços estiverem de pé, abra:
+A primeira execução baixa as imagens e compila o Front-End (alguns minutos). Quando os três serviços estiverem em execução, abra:
 
 | O quê | Endereço |
 |---|---|
@@ -82,7 +80,7 @@ A primeira execução baixa as imagens e compila o front (alguns minutos). Quand
 | **API** | http://localhost:8000 |
 | **Swagger** (documentação interativa) | http://localhost:8000/docs |
 
-O contêiner da API aplica as migrations e cria o usuário BackOffice e os dados de demonstração sozinho. Não há nenhum passo manual de banco de dados.
+O contêiner da API aplica as migrations e cria o usuário BackOffice e os dados de demonstração automaticamente. Não há nenhum passo manual de banco de dados.
 
 ### Contas de teste
 
@@ -131,7 +129,7 @@ docker compose run --rm tests    # roda os testes no PostgreSQL (detalhes em "Te
 | API | Python 3.13 · FastAPI · SQLAlchemy 2 · Alembic · Pydantic v2 · python-jose (JWT) · bcrypt |
 | Portal | Angular 19 (componentes standalone, signals, rotas com lazy loading, formulários reativos) · Bootstrap Icons |
 | Banco | PostgreSQL 17 (Docker) ou SQLite (execução local) |
-| Infra | Docker · Docker Compose · Nginx (serve o front) |
+| Infra | Docker · Docker Compose · Nginx (serve o Front-End) |
 | Testes | pytest · FastAPI TestClient · 154 testes |
 
 Bibliotecas auxiliares e por que foram usadas: [Decisões técnicas](#decisões-técnicas-e-premissas).
@@ -196,7 +194,7 @@ Nenhum segredo está no código. Há dois arquivos de exemplo: `.env.example` (r
 | `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_LOGIN`, `ADMIN_SENHA` | Usuário BackOffice criado pelo seed | `admin` / `kogui123` |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DB_PORT` | Banco do Docker (só letras e números na senha) | `kogui` / `kogui` / … / `5432` |
 | `SEED_DEMO` | `true` cria escritores, leitor, livros e favoritos de exemplo ao subir (idempotente) | `true` |
-| `API_URL` | Endereço da API **como o navegador a enxerga** (gravado no build do front) | `http://localhost:8000` |
+| `API_URL` | Endereço da API **como o navegador a enxerga** (gravado ao compilar o Front-End) | `http://localhost:8000` |
 
 ---
 
@@ -236,7 +234,7 @@ flowchart TB
     S -. "exceções de domínio" .-> E["tratador_de_erros<br/>vira JSON {detail}"]
 ```
 
-Cada camada tem uma responsabilidade: a rota não decide regra, o service não conhece HTTP e o repositório só consulta. Uma regra nova mexe em um lugar só.
+Cada camada tem uma responsabilidade: a rota não decide regra, o service não conhece HTTP e o repositório só consulta. Uma regra nova altera um único lugar.
 
 ### Modelo de dados
 
@@ -247,7 +245,7 @@ erDiagram
     Usuario ||--o{ Livro : publica
     Usuario ||--o{ Favorito : favorita
     Livro ||--o{ Favorito : "é favoritado"
-    Livro ||--|{ ImagemLivro : possui
+    Livro ||--|{ ImagemLivro : "possui (mínimo de 3)"
 
     Usuario {
         int IDUsuario PK
@@ -364,7 +362,7 @@ Documentação completa e testável em **http://localhost:8000/docs** (Swagger) 
 | `GET /favoritos` | leitor | Lista de favoritos |
 | `PUT/DELETE /favoritos/{id}` | leitor | Favorita e remove (idempotentes) |
 
-Convenções: token em `Authorization: Bearer <token>`; listas paginadas com `?page=1&page_size=12` (máximo 50); erros sempre em `{"detail": ...}`; imagens servidas em `/uploads/<arquivo>`. O PDF em [`docs/`](docs/Kogui_Documentacao_API_Portal_ISO15026-4.pdf) detalha cada rota, código de resposta e exemplo.
+Convenções: token em `Authorization: Bearer <token>`; listas paginadas com `?page=1&page_size=12` (máximo 50), exceto `GET /favoritos`, que devolve a lista completa; erros sempre em `{"detail": ...}`; imagens servidas em `/uploads/<arquivo>`. O PDF em [`docs/`](docs/Kogui_Documentacao_API_Portal_ISO15026-4.pdf) detalha cada rota, código de resposta e exemplo.
 
 ---
 
@@ -394,14 +392,14 @@ Os testes **nunca tocam nos seus dados**. No SQLite usam um arquivo temporário.
 
 | Decisão | Por quê | Custo ou alternativa |
 |---|---|---|
-| **Regras no Back-End, em camadas** (router → service → repository) | O enunciado exige que o Front não seja a única barreira; camadas deixam cada regra em um lugar testável. | Mais arquivos do que um CRUD direto no router. |
+| **Regras no Back-End, em camadas** (routers → services → repositories) | O enunciado exige que o Front-End não seja a única barreira; camadas deixam cada regra em um lugar testável. | Mais arquivos do que um CRUD direto no router. |
 | **PostgreSQL no Docker, SQLite no uso local** | Atende o diferencial D2 e mantém o requisito original (SQLite) para quem roda sem Docker. O mesmo código e as mesmas migrations rodam nos dois. | O driver do Postgres (`psycopg`) é instalado só na imagem Docker. |
 | **Uma suíte de testes, dois bancos** (`--db sqlite` ou `--db postgres`) | Prova que o código funciona nos dois bancos sem duplicar testes. O Postgres é mais rígido (tipos, fuso horário, chaves estrangeiras) e pega erros que o SQLite deixaria passar. | No Postgres a suíte é um pouco mais lenta, pois recria as tabelas a cada teste. |
 | **Alembic para o schema** | Estrutura versionada e reproduzível, igual no SQLite e no Postgres. | Uma migration inicial única, por ser projeto novo. |
 | **JWT (HS256) com perfil lido do banco** | Token simples, sem estado. Ler o perfil e o estado "ativo" do banco a cada requisição evita que um token antigo conceda permissão. | Não há revogação de token antes de expirar (60 min). |
 | **bcrypt direto** | Hash de senha com salt, padrão consolidado. | Senhas acima de 72 bytes são truncadas (limite do algoritmo). |
 | **Imagens validadas pelo conteúdo** (assinatura PNG/JPG/WebP, até 5 MB) | Um arquivo renomeado para `.png` não passa. | Não redimensiona nem gera miniaturas. |
-| **Imagens em disco (volume) e caminho no banco** | Simples e suficiente. O modelo do UML guarda `Caminho`. | Em produção real, usaria armazenamento de objetos (ex.: S3). |
+| **Imagens em disco (volume) e caminho no banco** | Simples e suficiente. O modelo do UML guarda `Caminho`. | Em produção real, usaria armazenamento de objetos (por exemplo, S3). |
 | **Seed idempotente** | Pode rodar várias vezes sem duplicar; o BackOffice nasce sempre. Os favoritos de exemplo só são criados junto com o leitor demo, para que um favorito removido não volte quando a API reinicia. | A senha do admin não é atualizada se ele já existir. Num banco antigo, sem favoritos de exemplo, eles só aparecem depois de recomeçar com `docker compose down -v`. |
 | **Angular standalone + signals, sem biblioteca de UI** | Menos dependências e design próprio (responsivo em 480, 640, 768, 992 e 1200 px). | Mais CSS escrito à mão. |
 | **Imagem Docker sem root, com healthchecks** | Boas práticas de segurança e subida ordenada. | — |
@@ -413,7 +411,7 @@ Os testes **nunca tocam nos seus dados**. No SQLite usam um arquivo temporário.
 - Livro oculto responde **404** (e não 403) para quem não pode vê-lo, para não revelar que existe.
 - O escritor e o BackOffice usam a mesma regra de edição; o BackOffice **não** muda o autor original do livro.
 - O autocadastro cria sempre um **LEITOR**, ignorando qualquer perfil enviado no corpo da requisição.
-- O banco segue o UML sem colunas extras. Acrescentei apenas restrições de integridade (CHECK do perfil, chaves estrangeiras com cascade).
+- O banco segue o UML sem colunas extras. Foram acrescentadas apenas restrições de integridade (CHECK do perfil, chaves estrangeiras com cascade).
 
 ---
 
@@ -437,7 +435,7 @@ O PDF segue a estrutura da ISO/IEC/IEEE 15026-4 (afirmações de garantia com ev
 
 | Sintoma | Causa e solução |
 |---|---|
-| `docker compose up` falha pedindo para "criar o arquivo .env" | Falta copiar o exemplo: `cp .env.example .env`. |
+| `docker compose up` falha pedindo para criar o arquivo .env | Falta copiar o exemplo: `cp .env.example .env`. |
 | Porta `4200`, `8000` ou `5432` já em uso | Feche o programa que a usa. Para o Postgres, mude `DB_PORT` no `.env`. |
 | Portal abre mas mostra "Não foi possível conectar à API" | A API ainda está subindo (aguarde ~30 s) ou `API_URL`/`CORS_ORIGINS` não batem com o endereço que você usa. Depois de mudar `API_URL`, rode `docker compose up --build`. |
 | Mudei `ADMIN_SENHA` e a senha antiga continua valendo | O seed não altera um admin que já existe. Recomece com `docker compose down -v` e suba de novo. |

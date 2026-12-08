@@ -57,7 +57,10 @@ def _pagina(livros, total: int, page: int, page_size: int) -> Page[LivroResponse
     response_model=LivroResponse,
     status_code=201,
     summary="Publicar livro (multipart/form-data)",
-    responses={422: {"description": "Dados inválidos, arquivo inválido ou menos de 3 imagens"}},
+    responses={
+        400: {"description": "Campo Ordem mal formado"},
+        422: {"description": "Dados inválidos, arquivo inválido ou menos de 3 imagens"},
+    },
 )
 def criar_livro(
     escritor: Escritor,

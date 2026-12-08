@@ -23,9 +23,9 @@
         <tr>
           <th scope="col">Nome</th>
           <th scope="col">E-mail</th>
-          <th scope="col">Login</th>
+          <th scope="col" class="col-hide-sm">Login</th>
           <th scope="col">Status</th>
-          <th scope="col">Cadastro</th>
+          <th scope="col" class="col-hide-sm">Cadastro</th>
         </tr>
       </thead>
       <tbody>
@@ -33,7 +33,7 @@
           <tr>
             <td><span class="cell-main">{{ w.Nome }}</span></td>
             <td><span class="cell-muted">{{ w.Email }}</span></td>
-            <td><span class="kg-mono meta">{{ w.Login }}</span></td>
+            <td class="col-hide-sm"><span class="kg-mono meta">{{ w.Login }}</span></td>
             <td>
               @if (w.Ativo) {
                 <span class="kg-badge kg-badge-success">Ativo</span>
@@ -41,7 +41,7 @@
                 <span class="kg-badge kg-badge-danger">Inativo</span>
               }
             </td>
-            <td><span class="kg-mono meta">{{ w.CriadoEm | date: 'dd/MM/yyyy' }}</span></td>
+            <td class="col-hide-sm"><span class="kg-mono meta">{{ w.CriadoEm | date: 'dd/MM/yyyy' }}</span></td>
           </tr>
         }
       </tbody>

@@ -4,8 +4,7 @@
       <tr>
         <th scope="col">Livro</th>
         <th scope="col">Status</th>
-        <th scope="col" class="col-hide-sm">Imagens</th>
-        <th scope="col" class="col-hide-sm">Atualizado</th>
+        <th scope="col" class="col-wide-only">Atualizado</th>
         <th scope="col" class="col-actions">Ações</th>
       </tr>
     </thead>
@@ -34,8 +33,7 @@
               <span class="kg-badge kg-badge-neutral"><i class="bi bi-eye-slash" aria-hidden="true"></i> Indisponível</span>
             }
           </td>
-          <td class="col-hide-sm"><span class="kg-mono meta">{{ l.Imagens.length }} imgs</span></td>
-          <td class="col-hide-sm"><span class="kg-mono meta">{{ l.AtualizadoEm | date: 'dd/MM/yyyy' }}</span></td>
+          <td class="col-wide-only"><span class="kg-mono meta">{{ l.AtualizadoEm | date: 'dd/MM/yyyy' }}</span></td>
           <td class="col-actions">
             <div class="actions">
               <a class="kg-btn kg-btn-ghost kg-btn-sm" [routerLink]="['/painel/livros', l.IDLivro, 'editar']"

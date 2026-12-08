@@ -14,7 +14,10 @@
 .form-alert { margin-bottom: 16px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 
-/* Celular: os filtros ocupam a largura toda. */
+/* Celular: os filtros ocupam a largura toda; a tabela de escritores esconde Login e Cadastro
+   (ficam Nome, E-mail e Status) e o e-mail quebra linha em vez de alargar a tabela. */
 @media (max-width: 767px) {
   .filters .kg-field { max-width: none; min-width: 100%; }
+  .col-hide-sm { display: none; }
+  .cell-muted { overflow-wrap: anywhere; }
 }

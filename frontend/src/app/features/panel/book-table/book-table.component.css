@@ -20,8 +20,14 @@
 .col-actions { text-align: right; }
 .actions { display: inline-flex; gap: 4px; justify-content: flex-end; white-space: nowrap; }
 
-/* Celular: some Imagens/Atualizado e os botões viram só ícone, para Editar e Ocultar ficarem visíveis sem rolar de lado. */
+/* Abaixo de 1200px (desktop estreito com menu lateral, tablet e celular) a coluna Atualizado some,
+   para Livro, Status e Ações caberem sem rolar de lado. */
+@media (max-width: 1199px) {
+  .col-wide-only { display: none; }
+}
+
+/* Celular: os botões viram só ícone. */
 @media (max-width: 767px) {
-  .col-hide-sm, .btn-label { display: none; }
+  .btn-label { display: none; }
   .book-cell { min-width: 0; }
 }

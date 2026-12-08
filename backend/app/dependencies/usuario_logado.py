@@ -24,7 +24,8 @@ def usuario_logado(
     dados = ler_token(credenciais.credentials)  # token invalido/expirado -> 401
 
     # O perfil vem sempre do banco (nunca do token): uma mudanca de perfil vale
-    # na proxima requisicao.    usuario = db.get(Usuario, dados.id_usuario)
+    # na proxima requisicao.
+    usuario = db.get(Usuario, dados.id_usuario)
     if usuario is None:
         raise NaoAutenticado("Token inválido ou expirado.")
     if not usuario.Ativo:

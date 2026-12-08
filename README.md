@@ -40,7 +40,7 @@ Projeto desenvolvido para o **Teste Desenvolvedor FullStack da Kogui**. Este REA
 | PostgreSQL dockerizado no lugar do SQLite | Entregue, com volume, healthcheck e migrations automáticas. O SQLite continua funcionando para quem roda sem Docker. |
 | Documentação da API e do Portal em PDF (ISO/IEC/IEEE 15026-4) | Entregue, na pasta `docs/`. |
 | Testes automatizados | 154 testes no Back-End: autenticação, autorização por perfil, regra das 3 imagens, upload, visibilidade, favoritos, filtros e erros. A mesma suíte roda em PostgreSQL e em SQLite. |
-| Seed de dados para demonstração | BackOffice, 3 escritores, 1 leitor e 10 livros com imagens. Idempotente. |
+| Seed de dados para demonstração | BackOffice, 3 escritores, 1 leitor com 3 favoritos e 10 livros com imagens (3 indisponíveis). Idempotente. |
 | Variáveis de ambiente | Toda configuração vem do `.env`; nenhum segredo no código. |
 | Commits organizados | Histórico por etapa do projeto. |
 
@@ -53,7 +53,9 @@ Há dois jeitos de executar o projeto. Escolha um:
 | Modo | O que precisa estar instalado | Como conferir |
 |---|---|---|
 | **Docker** (recomendado) | Git e [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Docker Engine com Compose v2) | `git --version` · `docker --version` · `docker compose version` |
-| **Sem Docker** | Git, Python 3.13 ou superior, Node.js 20 ou superior (22 recomendado) e npm | `git --version` · `python --version` · `node --version` · `npm --version` |
+| **Sem Docker** | Git, Python 3.13 ou superior, Node.js 20 ou 22 (22 recomendado; são as versões suportadas pelo Angular 19), npm e Angular CLI 19 (instalado pelo `npm install`, ver abaixo) | `git --version` · `python --version` · `node --version` · `npm --version` · `npx ng version` (dentro de `frontend/`, após o `npm install`) |
+
+**Angular CLI:** não precisa instalar globalmente. Ele é dependência de desenvolvimento do projeto (`@angular/cli` 19 no `frontend/package.json`) e vem com o `npm install`. O `npm start` já usa essa versão local, e isso evita conflito com um Angular CLI de outra versão instalado na máquina. No modo Docker nada disso é necessário, porque o front é compilado dentro do container.
 
 Portas livres: `4200` (Portal), `8000` (API) e, no Docker, `5432` (PostgreSQL). Os comandos servem para PowerShell (Windows), Linux e macOS; onde há diferença entre sistemas (ativar o ambiente virtual), a variante está indicada ao lado.
 
@@ -88,7 +90,7 @@ O contêiner da API aplica as migrations e cria o usuário BackOffice e os dados
 |---|---|---|
 | **BackOffice** (administrador) | `admin` | `kogui123` |
 | Escritor | `ana.souza`, `bruno.lima` ou `carla.dias` | `demo123` |
-| Leitor | `leitor.demo` | `demo123` |
+| Leitor (já com 3 livros nos favoritos) | `leitor.demo` | `demo123` |
 
 A senha do administrador vem de `ADMIN_SENHA` no `.env` (o valor acima é o do `.env.example`). Qualquer pessoa também pode criar uma conta de **leitor** em `/cadastro`.
 
@@ -151,7 +153,7 @@ pip install -r requirements.txt
 cp .env.example .env
 alembic upgrade head                       # cria as tabelas
 python -m seed.criar_backoffice_inicial    # cria o usuário BackOffice
-python -m seed.criar_dados_demo            # (opcional) escritores, leitor e livros de exemplo
+python -m seed.criar_dados_demo            # (opcional) escritores, leitor, livros e favoritos de exemplo
 uvicorn app.main:app --reload
 ```
 
@@ -193,7 +195,7 @@ Nenhum segredo está no código. Há dois arquivos de exemplo: `.env.example` (r
 | `UPLOAD_DIR` | Pasta das imagens enviadas | `uploads` |
 | `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_LOGIN`, `ADMIN_SENHA` | Usuário BackOffice criado pelo seed | `admin` / `kogui123` |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DB_PORT` | Banco do Docker (só letras e números na senha) | `kogui` / `kogui` / … / `5432` |
-| `SEED_DEMO` | `true` cria escritores, leitor e livros de exemplo ao subir (idempotente) | `true` |
+| `SEED_DEMO` | `true` cria escritores, leitor, livros e favoritos de exemplo ao subir (idempotente) | `true` |
 | `API_URL` | Endereço da API **como o navegador a enxerga** (gravado no build do front) | `http://localhost:8000` |
 
 ---
@@ -397,7 +399,7 @@ Os testes **nunca tocam nos seus dados**. No SQLite usam um arquivo temporário.
 | **bcrypt direto** | Hash de senha com salt, padrão consolidado. | Senhas acima de 72 bytes são truncadas (limite do algoritmo). |
 | **Imagens validadas pelo conteúdo** (assinatura PNG/JPG/WebP, até 5 MB) | Um arquivo renomeado para `.png` não passa. | Não redimensiona nem gera miniaturas. |
 | **Imagens em disco (volume) e caminho no banco** | Simples e suficiente. O modelo do UML guarda `Caminho`. | Em produção real, usaria armazenamento de objetos (ex.: S3). |
-| **Seed idempotente** | Pode rodar várias vezes sem duplicar; o BackOffice nasce sempre. | A senha do admin não é atualizada se ele já existir. |
+| **Seed idempotente** | Pode rodar várias vezes sem duplicar; o BackOffice nasce sempre. Os favoritos de exemplo só são criados junto com o leitor demo, para que um favorito removido não volte quando a API reinicia. | A senha do admin não é atualizada se ele já existir. Num banco antigo, sem favoritos de exemplo, eles só aparecem depois de recomeçar com `docker compose down -v`. |
 | **Angular standalone + signals, sem biblioteca de UI** | Menos dependências e design próprio (responsivo em 480, 640, 768, 992 e 1200 px). | Mais CSS escrito à mão. |
 | **Imagem Docker sem root, com healthchecks** | Boas práticas de segurança e subida ordenada. | — |
 

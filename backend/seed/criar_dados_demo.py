@@ -1,8 +1,12 @@
 """Popula o banco com dados de demonstracao (idempotente).
 
 Cria 3 escritores, 1 leitor e 10 livros (3 deles indisponiveis), cada livro com
-3 imagens. Tudo passa pelos services da aplicacao, entao valem as mesmas regras
-da API. Pode ser executado quantas vezes quiser: o que ja existe e preservado.
+3 imagens, e 3 favoritos do leitor. Tudo passa pelos services da aplicacao, entao
+valem as mesmas regras da API. Pode ser executado quantas vezes quiser: o que ja
+existe e preservado.
+
+Os favoritos so sao criados junto com o leitor. Como o seed roda a cada subida da
+API no Docker, isso garante que um favorito removido pelo leitor nao volte sozinho.
 
 Executar (dentro de backend/, apos `alembic upgrade head`):
     python -m seed.criar_dados_demo
@@ -25,6 +29,13 @@ ESCRITORES = [
 ]
 
 LEITOR = {"Nome": "Leitor Demo", "Email": "leitor@exemplo.com", "Login": "leitor.demo"}
+
+# Livros (disponiveis, um de cada escritor) que o leitor demo ja tem nos favoritos: (login do autor, titulo).
+FAVORITOS_LEITOR = [
+    ("ana.souza", "O Farol de Vidro"),
+    ("bruno.lima", "Receitas de Outono"),
+    ("carla.dias", "Mapas de Papel"),
+]
 
 # (login do autor, titulo, descricao, disponivel). O indice na lista define a cor das imagens.
 LIVROS = [
@@ -166,7 +177,7 @@ def criar_dados_demo() -> int:
     from sqlalchemy.exc import OperationalError, ProgrammingError
 
     from app.database.connection import SessionLocal
-    from app.errors.excecoes import ErroDeNegocio
+    from app.errors.excecoes import ErroDeNegocio, NaoEncontrado
     from app.models.perfil_usuario import PerfilUsuario
     from app.repositories.livro_repository import LivroRepository
     from app.repositories.usuario_repository import UsuarioRepository
@@ -174,6 +185,7 @@ def criar_dados_demo() -> int:
     from app.schemas.usuario_schemas import EscritorCreateRequest
     from app.services.auth_service import AuthService
     from app.services.escritor_service import EscritorService
+    from app.services.favorito_service import FavoritoService
     from app.services.livro_service import DadosLivro, LivroService
     from app.storage.validar_imagem import ArquivoEnviado
 
@@ -182,6 +194,7 @@ def criar_dados_demo() -> int:
         print(f"Imagens de demonstracao geradas em {PASTA_IMAGENS} ({novas} arquivos).")
 
     resumo = {"escritores": [0, 0], "leitor": [0, 0], "livros": [0, 0]}  # [criados, ja existiam]
+    favoritos_criados = 0
 
     try:
         with SessionLocal() as db:
@@ -206,8 +219,9 @@ def criar_dados_demo() -> int:
                     return 1
 
             # --- leitor ---
+            leitor_novo = None
             if usuarios.buscar_por_login(LEITOR["Login"]) is None:
-                AuthService(db).cadastrar_leitor(CadastroLeitorRequest(**LEITOR, Senha=SENHA_DEMO))
+                leitor_novo = AuthService(db).cadastrar_leitor(CadastroLeitorRequest(**LEITOR, Senha=SENHA_DEMO))
                 resumo["leitor"][0] += 1
             else:
                 resumo["leitor"][1] += 1
@@ -235,6 +249,22 @@ def criar_dados_demo() -> int:
                     ),
                 )
                 resumo["livros"][0] += 1
+
+            # --- favoritos (so para o leitor criado agora; veja a docstring do modulo) ---
+            if leitor_novo is not None:
+                favorito_service = FavoritoService(db)
+                for login, titulo in FAVORITOS_LEITOR:
+                    livros_do_autor = livros_repo.listar_do_autor(autores[login].IDUsuario, limit=1000, offset=0)
+                    livro = next((item for item in livros_do_autor if item.Nome == titulo), None)
+                    try:
+                        if livro is None:
+                            raise NaoEncontrado("Livro não encontrado.")
+                        favorito_service.favoritar(leitor_novo, livro.IDLivro)
+                    except NaoEncontrado:
+                        # Livro ausente ou oculto: o favorito de exemplo nao deve impedir a API de subir.
+                        print(f"Favorito de exemplo ignorado: '{titulo}' nao esta disponivel.")
+                        continue
+                    favoritos_criados += 1
     except (OperationalError, ProgrammingError):
         print("Nao foi possivel acessar as tabelas. Rode antes: alembic upgrade head")
         return 1
@@ -244,6 +274,10 @@ def criar_dados_demo() -> int:
 
     for rotulo, (criados, existentes) in resumo.items():
         print(f"{rotulo.capitalize()}: {criados} criados, {existentes} ja existiam.")
+    if resumo["leitor"][0]:
+        print(f"Favoritos: {favoritos_criados} criados para o leitor.")
+    else:
+        print("Favoritos: leitor ja existia, os favoritos dele foram preservados.")
     print(f"\nLogins de demonstracao (senha de todos: {SENHA_DEMO})")
     for dados in ESCRITORES:
         print(f"  escritor: {dados['Login']}")

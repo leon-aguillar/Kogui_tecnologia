@@ -314,6 +314,9 @@ Se o commit falhar, os arquivos já gravados são apagados; nunca sobra imagem �
 .
 ├── backend/
 │   ├── app/
+│   │   ├── access_token/   # geração e validação do JWT
+│   │   ├── config/         # configurações lidas do .env
+│   │   ├── database/       # conexão e base dos models
 │   │   ├── routers/        # rotas HTTP (auth, escritores, livros, favoritos)
 │   │   ├── services/       # regras de negócio
 │   │   ├── repositories/   # acesso a dados

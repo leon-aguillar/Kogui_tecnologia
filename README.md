@@ -77,8 +77,7 @@ A primeira execução baixa as imagens e compila o Front-End (alguns minutos). Q
 | O quê | Endereço |
 |---|---|
 | **Portal** (interface) | http://localhost:4200 |
-| **API** | http://localhost:8000 |
-| **Swagger** (documentação interativa) | http://localhost:8000/docs |
+| **Swagger** (documentação interativa da API, que roda na porta 8000) | http://localhost:8000/docs |
 
 O contêiner da API aplica as migrations e cria o usuário BackOffice e os dados de demonstração automaticamente. Não há nenhum passo manual de banco de dados.
 
@@ -159,7 +158,7 @@ uvicorn app.main:app --reload
 > Se o PowerShell bloquear a ativação do ambiente virtual: `Set-ExecutionPolicy -Scope Process Bypass`.
 > No Linux e no macOS, se o comando `python` não existir, use `python3`.
 
-A API fica em http://localhost:8000 e o Swagger em http://localhost:8000/docs. O login do BackOffice é `admin` com a senha definida em `ADMIN_SENHA` no `backend/.env` (`kogui123` no exemplo).
+A API roda na porta 8000 e o Swagger (documentação interativa) fica em http://localhost:8000/docs. O login do BackOffice é `admin` com a senha definida em `ADMIN_SENHA` no `backend/.env` (`kogui123` no exemplo).
 
 ### 2. Front-End (porta 4200)
 
